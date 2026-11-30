@@ -112,46 +112,6 @@
   font-size: 0.9rem;
 }
 
-.chatPanel,
-.chatCompact {
-  margin: 0.75rem 0;
-  max-width: 28rem;
-}
-
-.chatCompact {
-  margin: 0.5rem 0;
-}
-
-.chatLog {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0.5rem;
-  max-height: 6rem;
-  overflow: auto;
-  font-size: 0.85rem;
-}
-
-.chatEmojiRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-bottom: 0.35rem;
-}
-
-.chatEmoji {
-  padding: 0.2rem 0.45rem;
-  border: 1px solid var(--foreground);
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.chatForm {
-  display: flex;
-  gap: 0.35rem;
-  align-items: center;
-}
-
 .bomb {
   position: absolute;
   box-sizing: border-box;

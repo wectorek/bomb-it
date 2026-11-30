@@ -136,24 +136,17 @@ export default function GameFrame() {
           onReplayIntro={() => setIntroDone(false)}
         />
       ) : null}
-      {inGame ? null : (
-        <button
-          type="button"
-          className={styles.themeSwitch}
-          onClick={() => setUiTheme((t) => (t === "dark" ? "light" : "dark"))}
-        >
-          {uiTheme === "dark" ? "☀ Motyw jasny" : "☾ Motyw ciemny"}
-        </button>
-      )}
       <MusicToggle
         themeId={themeId}
         onThemeChange={setThemeId}
-        showBoardThemes={inGame}
+        showBoardThemes
         fullscreen={fullscreen}
         onToggleFullscreen={toggleFullscreen}
         onExit={inGame ? exitToMenu : null}
         contrast={contrast}
         onToggleContrast={() => setContrast((value) => !value)}
+        uiTheme={uiTheme}
+        onToggleUiTheme={() => setUiTheme((t) => (t === "dark" ? "light" : "dark"))}
       />
       {controlsOn ? (
         <TouchControls onDirection={room.setDirection} onBomb={room.pressBomb} />

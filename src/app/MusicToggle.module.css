@@ -44,8 +44,58 @@
   font: inherit;
 }
 
-.menuItem[aria-checked="true"] {
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 2px 2px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: inherit;
+}
+
+.tab {
+  flex: 1;
+  min-height: 40px;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tabOn {
+  border-color: #1f8d43;
+  background: color-mix(in srgb, #2fb45a 24%, transparent);
+}
+
+.sectionLabel {
+  margin: 4px 10px 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.menuItem[aria-pressed="true"] {
   background: color-mix(in srgb, #1e88e5 16%, transparent);
+}
+
+.musicSwitch {
+  justify-content: center;
+  min-height: 44px;
+  margin-bottom: 6px;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  font-weight: 800;
+}
+
+.musicSwitchOn {
+  border-color: #1f8d43;
+  background: color-mix(in srgb, #2fb45a 24%, transparent);
 }
 
 .menuItem:hover {

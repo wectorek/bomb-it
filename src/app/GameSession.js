@@ -5,8 +5,6 @@ import styles from "./page.module.css";
 import GameBoard from "./GameBoard";
 import AdvancedSettings, { DEFAULT_ADVANCED } from "./AdvancedSettings";
 import { teamForSeat } from "./teams";
-import ChatBar from "./ChatBar";
-
 const COLORS = [
   { id: "blue", label: "Niebieski", hex: "#1e88e5" },
   { id: "red", label: "Czerwony", hex: "#e53935" },
@@ -105,10 +103,6 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
             2 minutach, gdy zostaną dwie żywe osoby, albo zostawić wyłączony.
             Gdy ruszy, arena się czyści i spadają kawałki — unikaj zabrudzonych
             pól.
-          </p>
-          <p className={styles.sectionLabel}>Drużyny 2×2</p>
-          <p>
-            Osoby z jednej drużyny mają ten sam kolor ramki i literę: A albo B.
           </p>
           <BackButton onClick={() => setView("main")}>← Menu główne</BackButton>
         </div>
@@ -335,12 +329,6 @@ function Lobby({ room }) {
           onChange={(settings) => room.updateSettings({ settings })}
         />
       ) : null}
-      <ChatBar
-        chat={room.snapshot?.chat}
-        you={room.you}
-        onSend={room.sendChat}
-        compact
-      />
       <div className={styles.menuStack}>
         {isHost ? (
           <>
@@ -425,7 +413,6 @@ export default function GameSession({
           onStart: room.restart,
           onTransfer: room.transferHost,
           onUpdate: room.updateSettings,
-          onSendChat: room.sendChat,
         }
       : null;
 
@@ -438,7 +425,6 @@ export default function GameSession({
       themeId={themeId}
       onRestart={room.restart}
       onExit={room.disconnect}
-      onSendChat={room.sendChat}
     />
   );
 }

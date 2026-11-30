@@ -34,7 +34,6 @@ export default function GameBoard({
   onRestart,
   onExit,
   multi,
-  onSendChat = null,
 }) {
   const borders = useMemo(() => createMapBorder(BOARD_SIZE), []);
   const serverNow = useServerClock(clock);
@@ -58,6 +57,9 @@ export default function GameBoard({
   const bombs = [];
   const grenades = [];
   const previewCells = [];
+  const seenPreview = new Set();
+  const showBombWarning =
+    snapshot.status === "playing" && snapshot.settings?.bombWarning !== false;
 
   for (const charge of snapshot.bombs ?? []) {
     if (charge.kind === "grenade") {
@@ -65,10 +67,15 @@ export default function GameBoard({
     } else {
       bombs.push(charge);
     }
-    if (snapshot.status !== "playing") {
+    if (!showBombWarning) {
       continue;
     }
     for (const cell of charge.previewCells ?? []) {
+      const key = `${cell.row},${cell.col}`;
+      if (seenPreview.has(key)) {
+        continue;
+      }
+      seenPreview.add(key);
       previewCells.push(cell);
     }
   }
@@ -164,8 +171,6 @@ export default function GameBoard({
           winningTeam={snapshot.winningTeam}
           sessionWins={snapshot.sessionWins}
           sessionScores={snapshot.sessionScores}
-          chat={snapshot.chat}
-          onSendChat={onSendChat ?? multi?.onSendChat}
         />
       ) : null}
     </div>

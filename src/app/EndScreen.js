@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./EndScreen.module.css";
-import ChatBar from "./ChatBar";
 import MultiEndPanel from "./MultiEndPanel";
 import { playerPoseSrc } from "./assets";
 import {
@@ -46,8 +45,6 @@ export default function EndScreen({
   winningTeam = null,
   sessionWins = null,
   sessionScores = null,
-  chat = [],
-  onSendChat = null,
 }) {
   const buttonRef = useRef(null);
   const restartedRef = useRef(false);
@@ -228,9 +225,6 @@ export default function EndScreen({
                 </tbody>
               </table>
             </div>
-          ) : null}
-          {multi || onSendChat ? (
-            <ChatBar chat={chat} you={you} onSend={onSendChat ?? multi?.onSendChat} compact />
           ) : null}
           <div className={styles.actions}>
             {multi ? (

@@ -19,10 +19,13 @@ export default function MusicToggle({
   onExit = null,
   contrast = false,
   onToggleContrast,
+  uiTheme = "light",
+  onToggleUiTheme,
 }) {
   const { muted, playing, track, tracks, refresh, toggleMute, selectTrack } =
     useBackgroundMusic();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState("game");
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
   const rootRef = useRef(null);
   const trackLabel = track
@@ -75,109 +78,143 @@ export default function MusicToggle({
         </span>
       ) : null}
       {open ? (
-        <div className={styles.menu} role="menu" aria-label="Opcje">
-          <button
-            type="button"
-            className={styles.menuItem}
-            role="menuitem"
-            onClick={(event) => {
-              onToggleFullscreen?.(event);
-              setOpen(false);
-            }}
-            onKeyDown={keepSpaceForBombs}
-          >
-            {fullscreen ? "Zamknij pełny ekran" : "Pełny ekran"}
-          </button>
-          <button
-            type="button"
-            className={styles.menuItem}
-            role="menuitemcheckbox"
-            aria-checked={contrast}
-            onClick={() => onToggleContrast?.()}
-            onKeyDown={keepSpaceForBombs}
-          >
-            {contrast ? "Wyłącz wysoki kontrast" : "Włącz wysoki kontrast"}
-          </button>
-          {onExit ? (
+        <div className={styles.menu} role="dialog" aria-label="Ustawienia">
+          <div className={styles.tabs} role="tablist" aria-label="Rodzaj ustawień">
             <button
               type="button"
-              className={styles.menuItem}
-              role="menuitem"
+              className={`${styles.tab} ${tab === "game" ? styles.tabOn : ""}`}
+              role="tab"
+              aria-selected={tab === "game"}
+              onClick={() => setTab("game")}
+              onKeyDown={keepSpaceForBombs}
+            >
+              Gra
+            </button>
+            <button
+              type="button"
+              className={`${styles.tab} ${tab === "music" ? styles.tabOn : ""}`}
+              role="tab"
+              aria-selected={tab === "music"}
               onClick={() => {
-                setOpen(false);
-                onExit();
+                setTab("music");
+                refresh();
               }}
               onKeyDown={keepSpaceForBombs}
             >
-              Menu główne
+              Muzyka
             </button>
-          ) : null}
-          {(showBoardThemes ? THEMES : []).map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              className={styles.menuItem}
-              role="menuitemradio"
-              aria-checked={theme.id === themeId}
-              onClick={() => onThemeChange?.(theme.id)}
-              onKeyDown={keepSpaceForBombs}
-            >
-              <span aria-hidden="true">▣</span>
-              <span>{theme.name}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            className={styles.menuItem}
-            role="menuitemcheckbox"
-            aria-checked={sfxOn}
-            onClick={() => {
-              setSfxEnabled(!sfxOn);
-              setSfxOn(!sfxOn);
-            }}
-            onKeyDown={keepSpaceForBombs}
-          >
-            {sfxOn ? "Wyłącz efekty dźwiękowe" : "Włącz efekty dźwiękowe"}
-          </button>
-          <button
-            type="button"
-            className={styles.menuItem}
-            role="menuitemcheckbox"
-            aria-checked={muted}
-            onClick={() => {
-              toggleMute();
-            }}
-            onKeyDown={keepSpaceForBombs}
-          >
-            {muted ? "Włącz dźwięk" : "Wycisz"}
-          </button>
-          {tracks.length === 0 ? (
-            <p className={styles.empty}>
-              Wrzuć plik mp3 do folderu public/audio.
-            </p>
-          ) : null}
-          {tracks.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={styles.menuItem}
-              role="menuitemradio"
-              aria-checked={item.id === track?.id}
-              onClick={() => {
-                selectTrack(item);
-                setOpen(false);
-              }}
-              onKeyDown={keepSpaceForBombs}
-            >
-              <span aria-hidden="true">♪</span>
-              <span>
-                {item.title}
-                {item.artist ? (
-                  <span className={styles.artist}>{item.artist}</span>
-                ) : null}
-              </span>
-            </button>
-          ))}
+          </div>
+          {tab === "game" ? (
+            <div role="tabpanel" aria-label="Ustawienia gry">
+              <button
+                type="button"
+                className={styles.menuItem}
+                onClick={(event) => {
+                  onToggleFullscreen?.(event);
+                  setOpen(false);
+                }}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {fullscreen ? "Zamknij pełny ekran" : "Pełny ekran"}
+              </button>
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-pressed={contrast}
+                onClick={() => onToggleContrast?.()}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {contrast ? "Wyłącz wysoki kontrast" : "Włącz wysoki kontrast"}
+              </button>
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-pressed={uiTheme === "dark"}
+                onClick={() => onToggleUiTheme?.()}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {uiTheme === "dark" ? "☀ Motyw jasny" : "☾ Motyw ciemny"}
+              </button>
+              {onExit ? (
+                <button
+                  type="button"
+                  className={styles.menuItem}
+                  onClick={() => {
+                    setOpen(false);
+                    onExit();
+                  }}
+                  onKeyDown={keepSpaceForBombs}
+                >
+                  Menu główne
+                </button>
+              ) : null}
+              {(showBoardThemes ? THEMES : []).map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  className={styles.menuItem}
+                  aria-pressed={theme.id === themeId}
+                  onClick={() => onThemeChange?.(theme.id)}
+                  onKeyDown={keepSpaceForBombs}
+                >
+                  <span aria-hidden="true">▣</span>
+                  <span>{theme.name}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-pressed={sfxOn}
+                onClick={() => {
+                  setSfxEnabled(!sfxOn);
+                  setSfxOn(!sfxOn);
+                }}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {sfxOn ? "Wyłącz efekty dźwiękowe" : "Włącz efekty dźwiękowe"}
+              </button>
+            </div>
+          ) : (
+            <div role="tabpanel" aria-label="Muzyka">
+              <button
+                type="button"
+                className={`${styles.menuItem} ${styles.musicSwitch} ${muted ? "" : styles.musicSwitchOn}`}
+                aria-pressed={!muted}
+                onClick={() => {
+                  toggleMute();
+                }}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {muted ? "Włącz muzykę" : "Wyłącz muzykę"}
+              </button>
+              <p className={styles.sectionLabel}>Utwór</p>
+              {tracks.length === 0 ? (
+                <p className={styles.empty}>
+                  Wrzuć plik mp3 do folderu public/audio.
+                </p>
+              ) : null}
+              {tracks.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={styles.menuItem}
+                  aria-pressed={item.id === track?.id}
+                  onClick={() => {
+                    selectTrack(item);
+                  }}
+                  onKeyDown={keepSpaceForBombs}
+                >
+                  <span aria-hidden="true">♪</span>
+                  <span>
+                    {item.title}
+                    {item.artist ? (
+                      <span className={styles.artist}>{item.artist}</span>
+                    ) : null}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
       <button
