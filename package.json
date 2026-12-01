@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "dev": "node scripts/frontend.js dev --hostname 0.0.0.0 --port 3000",
     "predev": "node scripts/write-music-manifest.js",
-    "build": "next build",
+    "build": "node scripts/frontend.js build",
     "prebuild": "node scripts/write-music-manifest.js",
     "start": "next start",
     "lint": "eslint",
