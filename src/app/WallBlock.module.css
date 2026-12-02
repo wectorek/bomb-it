@@ -7,6 +7,11 @@
   background-size: cover;
 }
 
+.hedge {
+  background-color: #1b6a28;
+  background-size: 122%;
+}
+
 :global(:root[data-contrast="high"]) .block {
   outline: 3px solid #000;
   outline-offset: -3px;

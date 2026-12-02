@@ -79,6 +79,41 @@
   pointer-events: none;
 }
 
+:global(html[data-beat-motif="sacred"]) .dropPiece {
+  color: transparent;
+  background: #fff6d8;
+  border-color: #4a0808;
+}
+
+:global(html[data-beat-motif="sacred"]) .dropPiece::after {
+  content: "✝";
+  color: #ffe14a;
+  font-size: 48px;
+  line-height: 1;
+  text-shadow: 0 3px 0 #4a0808;
+}
+
+:global(html[data-beat-motif="sacred"]) .dropShadow {
+  border-color: rgba(74, 8, 8, 0.85);
+  animation-name: shadow-grow-sacred;
+}
+
+@keyframes shadow-grow-sacred {
+  from { background: rgba(255, 214, 70, 0.15); }
+  to { background: rgba(255, 214, 70, 0.6); }
+}
+
+:global(html[data-beat-motif="sacred"]) .mess {
+  border-color: #4a0808;
+  background:
+    linear-gradient(#ffe14a, #ffe14a) center / 22% 78% no-repeat,
+    linear-gradient(#ffe14a, #ffe14a) center 28% / 72% 18% no-repeat,
+    #fff6d8;
+}
+
+:global(html[data-beat-motif="sacred"]) .tint {
+  background: rgba(212, 175, 55, 0.35);
+}
 :global(:root[data-contrast="high"]) .mess,
 :global(:root[data-contrast="high"]) .dropShadow,
 :global(:root[data-contrast="high"]) .dropPiece {

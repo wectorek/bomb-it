@@ -2,19 +2,21 @@
   width: 100%;
   border-radius: 16px;
   background: color-mix(in srgb, var(--panel) 88%, #000 12%);
-  text-align: left;
+  text-align: center;
   border: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
 }
 
 .summary {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
-  padding: 12px 14px 12px 32px;
+  padding: 12px 36px;
   font-weight: 800;
   cursor: pointer;
   position: relative;
   list-style: none;
+  text-align: center;
 }
 
 .summary::-webkit-details-marker {
@@ -62,6 +64,7 @@
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.01em;
+  text-align: center;
 }
 
 .hint {
@@ -70,6 +73,7 @@
   line-height: 1.35;
   font-weight: 500;
   opacity: 0.82;
+  text-align: center;
 }
 
 .status {
@@ -79,6 +83,7 @@
   font-size: 13px;
   font-weight: 700;
   background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  text-align: center;
 }
 
 .statusOn {

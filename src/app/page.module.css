@@ -1,4 +1,6 @@
 .page {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -17,6 +19,297 @@
   aspect-ratio: 1;
   overflow: hidden;
   container-type: size;
+}
+
+:global(html.musicBeat) .board {
+  animation: boardBeat var(--beat-ms, 280ms) linear;
+  box-shadow:
+    0 0 0 4px rgba(255, 186, 40, calc(var(--beat, 0.5) * 0.85)),
+    0 0 48px rgba(255, 70, 0, calc(var(--beat, 0.5) * 0.9));
+}
+
+:global(html.musicBeat) .page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 244, 190, 0.95), rgba(255, 120, 20, 0.28) 42%, transparent 68%);
+  mix-blend-mode: screen;
+  animation: beatFlash var(--beat-ms, 280ms) linear;
+}
+
+:global(html.papalStrong) .board {
+  box-shadow:
+    0 0 0 6px rgba(255, 228, 120, 0.98),
+    0 0 80px rgba(255, 196, 40, 0.95);
+}
+
+.sacredScene {
+  display: none;
+}
+
+:global(html[data-beat-motif="sacred"]) .sacredScene {
+  display: contents;
+}
+
+.churchSky,
+.church,
+.pope {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.churchSky {
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 220, 120, 0.55), transparent 42%),
+    linear-gradient(180deg, #24365c 0%, #6a4a2a 58%, #c8923a 100%);
+}
+
+.church {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24vh;
+  background: url("/ui/church.svg") left bottom / 240px 24vh repeat-x;
+}
+
+.pope {
+  top: 6vh;
+  left: 0;
+  width: 120px;
+  height: 140px;
+  animation: popeFly 16s linear infinite;
+}
+
+.popeLate {
+  width: 96px;
+  height: 112px;
+  animation-duration: 13s;
+  animation-delay: -6s;
+}
+
+.popeHigh {
+  width: 108px;
+  height: 126px;
+  animation-name: popeFlyHigh;
+  animation-duration: 11s;
+  animation-delay: -3s;
+}
+
+.popeSmall {
+  width: 78px;
+  height: 92px;
+  animation-duration: 19s;
+  animation-delay: -11s;
+}
+
+.popeWide {
+  width: 130px;
+  height: 152px;
+  animation-name: popeFlyLow;
+  animation-duration: 15s;
+  animation-delay: -8s;
+}
+
+.latinCross {
+  position: fixed;
+  z-index: 4;
+  left: 16px;
+  bottom: 18px;
+  width: 140px;
+  height: 230px;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.crossStem,
+.crossBar {
+  position: absolute;
+  background: #ffe14a;
+  box-shadow: 0 0 0 10px #4a0808;
+  border-radius: 3px;
+}
+
+.crossStem {
+  left: 50%;
+  top: 0;
+  width: 32px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.crossBar {
+  left: 50%;
+  top: 26%;
+  width: 140px;
+  height: 32px;
+  transform: translateX(-50%);
+}
+
+.papalWords {
+  position: fixed;
+  z-index: 6;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-radius: 16px;
+  background: rgba(42, 8, 8, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: clamp(32px, 4.6vw, 58px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #ffe56a;
+  text-shadow: 0 3px 0 #4a0808, 0 0 16px rgba(255, 214, 70, 0.9);
+  pointer-events: none;
+}
+
+:global(html.musicBeat) .papalWords,
+:global(html.musicBeat) .latinCross {
+  animation: papalBump var(--beat-ms, 280ms) linear;
+}
+
+:global(html.papalStrong) .papalWords,
+:global(html.papalStrong) .latinCross {
+  animation: papalBumpHard var(--beat-ms, 560ms) linear;
+}
+
+:global(html[data-beat-motif="sacred"]) .menuBackdrop {
+  opacity: 0;
+}
+
+:global(html[data-beat-motif="sacred"]) .menuBackdropTint {
+  background: transparent;
+}
+
+@keyframes papalBump {
+  0% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes papalBumpHard {
+  0% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes popeFlyHigh {
+  0% {
+    transform: translate3d(80vw, 2vh, 0) rotate(8deg);
+  }
+  35% {
+    transform: translate3d(8vw, 22vh, 0) rotate(-12deg);
+  }
+  70% {
+    transform: translate3d(60vw, 4vh, 0) rotate(10deg);
+  }
+  100% {
+    transform: translate3d(80vw, 2vh, 0) rotate(8deg);
+  }
+}
+
+@keyframes popeFlyLow {
+  0% {
+    transform: translate3d(10vw, 64vh, 0) rotate(-6deg);
+  }
+  40% {
+    transform: translate3d(72vw, 48vh, 0) rotate(14deg);
+  }
+  100% {
+    transform: translate3d(10vw, 64vh, 0) rotate(-6deg);
+  }
+}
+
+@keyframes popeFly {
+  0% {
+    transform: translate3d(1vw, 8vh, 0) rotate(-10deg);
+  }
+  20% {
+    transform: translate3d(4vw, 58vh, 0) rotate(8deg);
+  }
+  45% {
+    transform: translate3d(70vw, 6vh, 0) rotate(12deg);
+  }
+  70% {
+    transform: translate3d(78vw, 62vh, 0) rotate(-8deg);
+  }
+  100% {
+    transform: translate3d(1vw, 8vh, 0) rotate(-10deg);
+  }
+}
+
+@keyframes boardBeat {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: brightness(1);
+  }
+  8% {
+    transform:
+      translate3d(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 22px), calc(var(--beat, 0.6) * -16px), 0)
+      rotate(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 3.4deg))
+      scale(calc(1 + var(--beat, 0.6) * 0.07));
+    filter: brightness(calc(1 + var(--beat, 0.6) * 1.15));
+  }
+  18% {
+    transform:
+      translate3d(calc(var(--beat-turn, 1) * var(--beat, 0.6) * -26px), calc(var(--beat, 0.6) * 14px), 0)
+      rotate(calc(var(--beat-turn, 1) * var(--beat, 0.6) * -4.2deg))
+      scale(calc(1 + var(--beat, 0.6) * 0.03));
+    filter: brightness(calc(1 + var(--beat, 0.6) * 0.45));
+  }
+  32% {
+    transform:
+      translate3d(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 16px), calc(var(--beat, 0.6) * 12px), 0)
+      rotate(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 2.4deg));
+  }
+  48% {
+    transform:
+      translate3d(calc(var(--beat-turn, 1) * var(--beat, 0.6) * -11px), calc(var(--beat, 0.6) * -8px), 0)
+      rotate(calc(var(--beat-turn, 1) * var(--beat, 0.6) * -1.6deg));
+  }
+  66% {
+    transform:
+      translate3d(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 6px), calc(var(--beat, 0.6) * 4px), 0)
+      rotate(calc(var(--beat-turn, 1) * var(--beat, 0.6) * 0.8deg));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes beatFlash {
+  0% { opacity: 0; }
+  10% { opacity: min(0.92, calc(var(--beat, 0.6) * 0.72)); }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html.musicBeat) .board,
+  :global(html.musicBeat) .page::after,
+  .pope,
+  .latinCross,
+  .papalWords {
+    animation: none;
+  }
 }
 
 .player,
@@ -351,6 +644,19 @@
   letter-spacing: -0.04em;
 }
 
+.menuTitleMark {
+  display: inline-block;
+  font-size: clamp(64px, 12vw, 96px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #fff4c2 0%, #ffd15a 38%, #f08a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #7a2e08) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
 .menuActions,
 .roomBox {
   display: flex;
@@ -391,17 +697,56 @@
   appearance: none;
   width: 100%;
   border: 0;
-  border-radius: 16px;
-  padding: 18px 28px;
+  border-radius: 18px;
+  padding: 18px 22px;
   font: inherit;
   font-size: 22px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   cursor: pointer;
   color: #fff;
-  background: linear-gradient(180deg, #2fb45a, #1f8d43);
-  box-shadow: 0 6px 0 #166a32, 0 10px 24px rgba(31, 141, 67, 0.4);
-  transition: transform 0.08s, box-shadow 0.08s;
+  background: linear-gradient(180deg, #46d36f 0%, #1f9a48 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 0 #146b31,
+    0 14px 24px rgba(20, 90, 40, 0.35);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
+}
+
+.startButtonAlt {
+  background: linear-gradient(180deg, #4aa3ff 0%, #1d6fe0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 0 #154e9e,
+    0 14px 24px rgba(21, 78, 158, 0.35);
+}
+
+.modeSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.modeSplit .startButton {
+  min-height: 92px;
+  font-size: 18px;
+  animation: modeSplitIn 0.28s ease;
+}
+
+.modeSplit .startButtonAlt {
+  animation-delay: 0.05s;
+}
+
+@keyframes modeSplitIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .startButton:hover:not(:disabled) {
@@ -410,7 +755,15 @@
 
 .startButton:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #166a32;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 0 #146b31;
+}
+
+.startButtonAlt:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 0 #154e9e;
 }
 
 .startButton:disabled {
@@ -423,6 +776,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  text-align: center;
 }
 
 .menuStack .menuButtonSecondary {
@@ -512,8 +866,19 @@
 
 .menuButtonSecondary {
   color: var(--text-primary);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+  background: color-mix(in srgb, var(--panel) 88%, #000);
+  border: 2px solid color-mix(in srgb, var(--text-primary) 28%, transparent);
+  box-shadow: 0 4px 0 color-mix(in srgb, #000 35%, transparent);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.menuButtonSecondary:hover {
+  transform: translateY(-1px);
+}
+
+.menuButtonSecondary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, #000 35%, transparent);
 }
 
 .menuField {
@@ -622,13 +987,14 @@
   width: 100%;
   border-radius: 12px;
   background: var(--panel);
-  text-align: left;
+  text-align: center;
 }
 
 .advancedSummary {
   padding: 12px 14px;
   font-weight: 700;
   cursor: pointer;
+  text-align: center;
 }
 
 .advancedBody {

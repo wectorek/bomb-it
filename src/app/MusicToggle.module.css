@@ -116,6 +116,25 @@
   line-height: 1.4;
 }
 
+.beatWarning {
+  margin: 0 10px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #8a1c1c;
+}
+
+.noBeat {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
 .button {
   pointer-events: auto;
   display: flex;

@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/frontend.js dev --hostname 0.0.0.0 --port 3000",
-    "predev": "node scripts/write-music-manifest.js",
+    "predev": "node scripts/write-music-manifest.js && node scripts/analyze-beats.mjs",
     "build": "node scripts/frontend.js build",
-    "prebuild": "node scripts/write-music-manifest.js",
+    "prebuild": "node scripts/write-music-manifest.js && node scripts/analyze-beats.mjs",
     "start": "next start",
     "lint": "eslint",
     "pages:dev": "wrangler pages dev out --port 5501",
@@ -21,6 +21,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "mpg123-decoder": "^1.0.3",
     "wrangler": "^4.113.0"
   }
 }

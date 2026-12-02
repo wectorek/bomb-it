@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { THEMES } from "./assets";
+import { NO_BEAT_TRACKS } from "./beatTracks";
 import styles from "./MusicToggle.module.css";
 import { isSfxEnabled, setSfxEnabled } from "./sfx";
-import { useBackgroundMusic } from "./useBackgroundMusic";
+import { beatsEnabled, setBeatsEnabled, useBackgroundMusic } from "./useBackgroundMusic";
 
 function isSpaceKey(event) {
   return event.key === " " || event.key === "Spacebar" || event.code === "Space";
@@ -22,17 +23,29 @@ export default function MusicToggle({
   uiTheme = "light",
   onToggleUiTheme,
 }) {
-  const { muted, playing, track, tracks, refresh, toggleMute, selectTrack } =
-    useBackgroundMusic();
+  const {
+    muted,
+    playing,
+    track,
+    tracks,
+    refresh,
+    toggleMute,
+    selectTrack,
+  } = useBackgroundMusic();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("game");
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
+  const [beatsOn, setBeatsOn] = useState(() => beatsEnabled());
   const rootRef = useRef(null);
   const trackLabel = track
     ? track.artist
       ? `♪ ${track.title} – ${track.artist}`
       : `♪ ${track.title}`
     : "Muzyka";
+
+  useEffect(() => {
+    setBeatsOn(beatsEnabled());
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -187,6 +200,20 @@ export default function MusicToggle({
               >
                 {muted ? "Włącz muzykę" : "Wyłącz muzykę"}
               </button>
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-pressed={beatsOn}
+                onClick={() => {
+                  const next = !beatsOn;
+                  setBeatsEnabled(next);
+                  setBeatsOn(next);
+                }}
+                onKeyDown={keepSpaceForBombs}
+              >
+                {beatsOn ? "Wyłącz bicia planszy" : "Włącz bicia planszy"}
+              </button>
+              <p className={styles.beatWarning}>Nieprzeznaczone dla epileptyków.</p>
               <p className={styles.sectionLabel}>Utwór</p>
               {tracks.length === 0 ? (
                 <p className={styles.empty}>
@@ -209,6 +236,9 @@ export default function MusicToggle({
                     {item.title}
                     {item.artist ? (
                       <span className={styles.artist}>{item.artist}</span>
+                    ) : null}
+                    {NO_BEAT_TRACKS.has(item.id) ? (
+                      <span className={styles.noBeat}>bez bicia</span>
                     ) : null}
                   </span>
                 </button>

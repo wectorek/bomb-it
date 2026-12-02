@@ -38,7 +38,9 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
 
   return (
     <section className={styles.menu}>
-      <h1 className={styles.menuTitle}>Bomb It</h1>
+      <h1 className={styles.menuTitle}>
+        <span className={styles.menuTitleMark}>Bomb-It</span>
+      </h1>
       {view === "main" ? (
         <>
           <div className={styles.menuBackdrop} aria-hidden="true" />
@@ -52,16 +54,9 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
           <button
             type="button"
             className={styles.startButton}
-            onClick={() => setView("bots")}
+            onClick={() => setView("modes")}
           >
-            Gra z botami
-          </button>
-          <button
-            type="button"
-            className={styles.startButton}
-            onClick={() => setView("multi")}
-          >
-            Multiplayer
+            Graj
           </button>
           <button
             type="button"
@@ -77,6 +72,28 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
           >
             Autorzy
           </button>
+        </div>
+      ) : null}
+
+      {view === "modes" ? (
+        <div className={styles.menuStack}>
+          <div className={styles.modeSplit}>
+            <button
+              type="button"
+              className={styles.startButton}
+              onClick={() => setView("bots")}
+            >
+              Gra z botami
+            </button>
+            <button
+              type="button"
+              className={`${styles.startButton} ${styles.startButtonAlt}`}
+              onClick={() => setView("multi")}
+            >
+              Gra Multiplayer
+            </button>
+          </div>
+          <BackButton onClick={() => setView("main")}>← Menu główne</BackButton>
         </div>
       ) : null}
 

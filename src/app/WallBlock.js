@@ -16,7 +16,7 @@ export default function WallBlock({
 
   return (
     <div
-      className={styles.block}
+      className={`${styles.block} ${type === "hedge" ? styles.hedge : ""}`}
       style={{
         left: `${x}px`,
         top: `${y}px`,
