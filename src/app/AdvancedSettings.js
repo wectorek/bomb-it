@@ -8,6 +8,10 @@ export const DEFAULT_ADVANCED = {
   finaleAfterSec: 0,
   finaleOnDuel: false,
   bombWarning: true,
+  bombBlast: "cross",
+  bombRange: 2,
+  bombFuseSec: 1,
+  bombCapacity: 1,
 };
 
 function finaleSeconds(value) {
@@ -66,6 +70,7 @@ export default function AdvancedSettings({ value, onChange }) {
           {finaleLabel}
           {value.zone ? " · strefa" : ""}
           {value.bombWarning === false ? " · bez ostrzeżenia" : ""}
+          {` · ${value.bombBlast === "bomb" ? "bomba" : "krzyż"} ${value.bombRange ?? 2} · ${value.bombFuseSec ?? 1} s · naraz ${value.bombCapacity ?? 1}`}
         </span>
       </summary>
       <div className={styles.body}>
@@ -90,10 +95,16 @@ export default function AdvancedSettings({ value, onChange }) {
                 return;
               }
               const seconds = finaleAfterSec > 0 ? finaleAfterSec : 120;
-              set({ finale: true, finaleAfterSec: seconds, finaleOnDuel: false });
+              set({
+                finale: true,
+                finaleAfterSec: seconds,
+                finaleOnDuel: false,
+              });
             }}
           />
-          <p className={`${styles.status} ${finaleChoice > 0 ? styles.statusOn : ""}`}>
+          <p
+            className={`${styles.status} ${finaleChoice > 0 ? styles.statusOn : ""}`}
+          >
             {finaleOnDuel
               ? "Włączy się, gdy zostaną dwie żywe osoby. Jeśli mecz zaczął się we dwójkę, czeka 30 sekund."
               : finaleOn
@@ -133,7 +144,9 @@ export default function AdvancedSettings({ value, onChange }) {
             value={value.zone ? 1 : 0}
             onChange={(flag) => set({ zone: flag === 1 })}
           />
-          <p className={`${styles.status} ${value.zone ? styles.statusOn : ""}`}>
+          <p
+            className={`${styles.status} ${value.zone ? styles.statusOn : ""}`}
+          >
             {value.zone
               ? "Włączona. Bezpieczny środek kurczy się w trakcie rundy."
               : "Cała plansza zostaje dostępna."}
@@ -152,11 +165,63 @@ export default function AdvancedSettings({ value, onChange }) {
             value={value.bombWarning === false ? 0 : 1}
             onChange={(flag) => set({ bombWarning: flag === 1 })}
           />
-          <p className={`${styles.status} ${value.bombWarning === false ? "" : styles.statusOn}`}>
+          <p
+            className={`${styles.status} ${value.bombWarning === false ? "" : styles.statusOn}`}
+          >
             {value.bombWarning === false
               ? "Pola w zasięgu nie podświetlają się przed wybuchem."
               : "Włączone. Podświetlenie gaśnie, gdy bomba wybucha."}
           </p>
+        </Card>
+
+        <Card
+          title="4. Bomba"
+          hint="Krzyż leci w cztery strony. Bomba pokrywa cały kwadrat. Zasięg, lont i liczbę bomb naraz ustawiasz tu. Bonus zasięgu dokłada jeszcze dwa pola."
+        >
+          <Choices
+            options={[
+              ["cross", "Krzyż"],
+              ["bomb", "Bomba"],
+            ]}
+            value={value.bombBlast === "bomb" ? "bomb" : "cross"}
+            onChange={(blast) => set({ bombBlast: blast })}
+          />
+          <label className={styles.range}>
+            <span>Zasięg: {value.bombRange ?? 2}</span>
+            <input
+              type="range"
+              min="1"
+              max="8"
+              value={value.bombRange ?? 2}
+              onChange={(event) =>
+                set({ bombRange: Number(event.target.value) })
+              }
+            />
+          </label>
+          <label className={styles.range}>
+            <span>Wybuch po: {value.bombFuseSec ?? 1} s</span>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              value={value.bombFuseSec ?? 1}
+              onChange={(event) =>
+                set({ bombFuseSec: Number(event.target.value) })
+              }
+            />
+          </label>
+          <label className={styles.range}>
+            <span>Bomb naraz: {value.bombCapacity ?? 1}</span>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={value.bombCapacity ?? 1}
+              onChange={(event) =>
+                set({ bombCapacity: Number(event.target.value) })
+              }
+            />
+          </label>
         </Card>
 
         <button

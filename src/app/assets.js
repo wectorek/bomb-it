@@ -158,9 +158,17 @@ export function playerWalkPath(dir, frame) {
 export function allPlayerSpriteUrls() {
   const urls = [];
   for (const color of BEE_COLORS) {
-    urls.push(playerHitSrc(color), playerPoseSrc("win", color), playerPoseSrc("lose", color));
+    urls.push(
+      playerHitSrc(color),
+      playerPoseSrc("win", color),
+      playerPoseSrc("lose", color),
+    );
     for (const dir of DIRECTIONS) {
-      urls.push(playerIdleSrc(dir, color), playerWalkSrc(dir, 1, color), playerWalkSrc(dir, 2, color));
+      urls.push(
+        playerIdleSrc(dir, color),
+        playerWalkSrc(dir, 1, color),
+        playerWalkSrc(dir, 2, color),
+      );
     }
   }
   return urls;

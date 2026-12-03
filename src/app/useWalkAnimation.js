@@ -15,7 +15,9 @@ function sameCell(a, b) {
 export function useWalkAnimation(actor) {
   const facing = actor?.facing ?? "down";
   const color = actor?.color ?? "blue";
-  const [spriteSrc, setSpriteSrc] = useState(() => playerIdleSrc(facing, color));
+  const [spriteSrc, setSpriteSrc] = useState(() =>
+    playerIdleSrc(facing, color),
+  );
   const [bobCycleKey, setBobCycleKey] = useState(0);
   const [hitFlash, setHitFlash] = useState(false);
 
@@ -68,7 +70,7 @@ export function useWalkAnimation(actor) {
             playerWalkSrc(restoreFacing, currentStrideFootRef.current, color),
           );
         } else {
-        setSpriteSrc(playerIdleSrc(restoreFacing, color));
+          setSpriteSrc(playerIdleSrc(restoreFacing, color));
         }
       }, 300);
     }

@@ -29,22 +29,22 @@
   animation-timing-function: ease-out;
 }
 
-.beeBlue {
+.go .beeBlue {
   animation-name: in-blue, scatter-blue;
   animation-delay: 0s, 1.75s;
   animation-duration: 0.9s, 0.5s;
 }
-.beeRed {
+.go .beeRed {
   animation-name: in-red, scatter-red;
   animation-delay: 0.1s, 1.75s;
   animation-duration: 0.9s, 0.5s;
 }
-.beeGreen {
+.go .beeGreen {
   animation-name: in-green, scatter-green;
   animation-delay: 0.2s, 1.75s;
   animation-duration: 0.9s, 0.5s;
 }
-.beePurple {
+.go .beePurple {
   animation-name: in-purple, scatter-purple;
   animation-delay: 0.3s, 1.75s;
   animation-duration: 0.9s, 0.5s;
@@ -89,6 +89,8 @@
   left: 39%;
   top: 34%;
   opacity: 0;
+}
+.go .bomb {
   animation:
     bomb-drop 0.5s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) forwards,
     bomb-throb 0.25s 1.4s 2 ease-in-out,
@@ -113,6 +115,8 @@
   top: 0;
   opacity: 0;
   transform: scale(0.2);
+}
+.go .boom {
   animation: boom 0.55s 1.75s ease-out forwards;
 }
 
@@ -128,6 +132,8 @@
   background: #fff6df;
   opacity: 0;
   pointer-events: none;
+}
+.go .flash {
   animation: flash 0.5s 1.75s ease-out;
 }
 
@@ -148,6 +154,8 @@
 .letter {
   display: inline-block;
   opacity: 0;
+}
+.go .letter {
   animation: letter 0.45s ease-out forwards;
 }
 
@@ -159,11 +167,15 @@
 .tagline {
   margin: 0;
   opacity: 0;
+}
+.go .tagline {
   animation: fade 0.6s 2.8s forwards;
 }
 
 .play {
   appearance: none;
+  position: relative;
+  z-index: 2;
   margin-top: 12px;
   border: 0;
   border-radius: 16px;
@@ -176,7 +188,10 @@
   box-shadow: 0 6px 0 #166a32, 0 10px 24px rgba(31, 141, 67, 0.4);
   cursor: pointer;
   opacity: 0;
-  animation: fade 0.6s 3.1s forwards;
+  visibility: hidden;
+}
+.go .play {
+  animation: show-play 0.45s 3.6s both;
 }
 
 .play:active {
@@ -186,6 +201,17 @@
 
 @keyframes fade {
   to { opacity: 1; }
+}
+
+@keyframes show-play {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

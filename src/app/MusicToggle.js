@@ -5,10 +5,16 @@ import { THEMES } from "./assets";
 import { NO_BEAT_TRACKS } from "./beatTracks";
 import styles from "./MusicToggle.module.css";
 import { isSfxEnabled, setSfxEnabled } from "./sfx";
-import { beatsEnabled, setBeatsEnabled, useBackgroundMusic } from "./useBackgroundMusic";
+import {
+  beatsEnabled,
+  setBeatsEnabled,
+  useBackgroundMusic,
+} from "./useBackgroundMusic";
 
 function isSpaceKey(event) {
-  return event.key === " " || event.key === "Spacebar" || event.code === "Space";
+  return (
+    event.key === " " || event.key === "Spacebar" || event.code === "Space"
+  );
 }
 
 export default function MusicToggle({
@@ -23,15 +29,8 @@ export default function MusicToggle({
   uiTheme = "light",
   onToggleUiTheme,
 }) {
-  const {
-    muted,
-    playing,
-    track,
-    tracks,
-    refresh,
-    toggleMute,
-    selectTrack,
-  } = useBackgroundMusic();
+  const { muted, playing, track, tracks, refresh, toggleMute, selectTrack } =
+    useBackgroundMusic();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("game");
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
@@ -81,10 +80,7 @@ export default function MusicToggle({
   }
 
   return (
-    <div
-      className={styles.root}
-      ref={rootRef}
-    >
+    <div className={styles.root} ref={rootRef}>
       {playing ? (
         <span className={styles.nowPlaying} title={trackLabel}>
           {trackLabel}
@@ -92,7 +88,11 @@ export default function MusicToggle({
       ) : null}
       {open ? (
         <div className={styles.menu} role="dialog" aria-label="Ustawienia">
-          <div className={styles.tabs} role="tablist" aria-label="Rodzaj ustawień">
+          <div
+            className={styles.tabs}
+            role="tablist"
+            aria-label="Rodzaj ustawień"
+          >
             <button
               type="button"
               className={`${styles.tab} ${tab === "game" ? styles.tabOn : ""}`}
@@ -213,7 +213,9 @@ export default function MusicToggle({
               >
                 {beatsOn ? "Wyłącz bicia planszy" : "Włącz bicia planszy"}
               </button>
-              <p className={styles.beatWarning}>Nieprzeznaczone dla epileptyków.</p>
+              <p className={styles.beatWarning}>
+                Nieprzeznaczone dla epileptyków.
+              </p>
               <p className={styles.sectionLabel}>Utwór</p>
               {tracks.length === 0 ? (
                 <p className={styles.empty}>
@@ -275,3 +277,4 @@ export default function MusicToggle({
     </div>
   );
 }
+

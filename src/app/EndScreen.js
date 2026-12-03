@@ -10,6 +10,7 @@ import {
   formatDuration,
   resultHeading,
   statValue,
+  survivalMs,
   survivorSummary,
 } from "./gameStats";
 
@@ -23,7 +24,9 @@ const ACTOR_COLOR = {
 };
 
 function isSpaceKey(event) {
-  return event.key === " " || event.key === "Spacebar" || event.code === "Space";
+  return (
+    event.key === " " || event.key === "Spacebar" || event.code === "Space"
+  );
 }
 
 function blockActivationKey(event) {
@@ -37,6 +40,7 @@ export default function EndScreen({
   actors,
   you,
   startedAt,
+  countdownUntil = null,
   serverNow,
   onRestart,
   onExit,
@@ -48,15 +52,19 @@ export default function EndScreen({
 }) {
   const buttonRef = useRef(null);
   const restartedRef = useRef(false);
-  const [elapsedMs] = useState(() =>
-    Math.max(0, (serverNow ?? Date.now()) - (startedAt ?? Date.now())),
-  );
+  const [clockBounds] = useState(() => {
+    const end = serverNow ?? Date.now();
+    const start =
+      typeof countdownUntil === "number" ? countdownUntil : (startedAt ?? end);
+    return { start, end };
+  });
   const heading = resultHeading(status);
   const fallen = eliminatedActors(actors);
   const others = actors.filter((actor) => actor.id !== you);
   const othersAreBots = others.every((actor) => actor.kind === "bot");
   const player = actors.find((actor) => actor.id === you) ?? null;
-  const clock = formatDuration(elapsedMs);
+  const durationOf = (actor) =>
+    formatDuration(survivalMs(actor, clockBounds.start, clockBounds.end));
   const poseColor = player?.color ?? "blue";
   const poseSrc = playerPoseSrc(status === "win" ? "win" : "lose", poseColor);
 
@@ -162,7 +170,7 @@ export default function EndScreen({
               <dl className={styles.stats}>
                 <div>
                   <dt>Czas</dt>
-                  <dd>{clock}</dd>
+                  <dd>{durationOf(player)}</dd>
                 </div>
                 <div>
                   <dt>Zniszczone ściany</dt>
@@ -214,7 +222,7 @@ export default function EndScreen({
                         />
                         {actor.name}
                       </th>
-                      <td>{clock}</td>
+                      <td>{durationOf(actor)}</td>
                       <td>{statValue(actor, "wallsDestroyed")}</td>
                       <td>{statValue(actor, "positive")}</td>
                       <td>{statValue(actor, "negative")}</td>

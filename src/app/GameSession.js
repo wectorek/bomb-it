@@ -19,9 +19,28 @@ function cleanNick(value) {
   return trimmed || "Gracz";
 }
 
+function NickField({ nick, onChange }) {
+  return (
+    <label className={styles.menuField}>
+      <span>Nick</span>
+      <input
+        className={styles.menuInput}
+        value={nick}
+        maxLength={16}
+        placeholder="Gracz"
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
 function BackButton({ onClick, children = "← Wróć" }) {
   return (
-    <button type="button" className={styles.menuButtonSecondary} onClick={onClick}>
+    <button
+      type="button"
+      className={styles.menuButtonSecondary}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
@@ -116,10 +135,9 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
           </p>
           <p className={styles.sectionLabel}>Tryb rozwolnienia</p>
           <p>
-            W ustawieniach można włączyć go po wybranym czasie, na przykład po
-            2 minutach, gdy zostaną dwie żywe osoby, albo zostawić wyłączony.
-            Gdy ruszy, arena się czyści i spadają kawałki — unikaj zabrudzonych
-            pól.
+            W ustawieniach można włączyć go po wybranym czasie, na przykład po 2
+            minutach, gdy zostaną dwie żywe osoby, albo zostawić wyłączony. Gdy
+            ruszy, arena się czyści i spadają kawałki — unikaj zabrudzonych pól.
           </p>
           <BackButton onClick={() => setView("main")}>← Menu główne</BackButton>
         </div>
@@ -140,9 +158,7 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
           >
             Odtwórz animację
           </button>
-          <BackButton onClick={() => setView("main")}>
-            ← Menu główne
-          </BackButton>
+          <BackButton onClick={() => setView("main")}>← Menu główne</BackButton>
         </div>
       ) : null}
 
@@ -187,26 +203,15 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
           >
             Start gry
           </button>
-          <BackButton onClick={() => setView("main")}>
-            ← Menu główne
-          </BackButton>
+          <BackButton onClick={() => setView("main")}>← Menu główne</BackButton>
         </div>
       ) : null}
 
       {view === "multi" || view === "join" || view === "host" ? (
         <div className={styles.menuStack}>
-          <label className={styles.menuField}>
-            <span>Nick</span>
-            <input
-              className={styles.menuInput}
-              value={nick}
-              maxLength={16}
-              placeholder="Gracz"
-              onChange={(event) => setNick(event.target.value)}
-            />
-          </label>
           {view === "host" ? (
             <>
+              <NickField nick={nick} onChange={setNick} />
               <AdvancedSettings value={advanced} onChange={setAdvanced} />
               <button
                 type="button"
@@ -229,14 +234,14 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
             <>
               <button
                 type="button"
-                className={styles.menuButtonSecondary}
+                className={styles.startButton}
                 onClick={() => setView("join")}
               >
                 Dołącz do gry
               </button>
               <button
                 type="button"
-                className={styles.startButton}
+                className={styles.menuButtonSecondary}
                 onClick={() => setView("host")}
               >
                 Utwórz grę multiplayer
@@ -247,6 +252,7 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
             </>
           ) : (
             <>
+              <NickField nick={nick} onChange={setNick} />
               <label className={styles.menuField}>
                 <span>Kod gry</span>
                 <input
@@ -294,35 +300,42 @@ function Lobby({ room }) {
       <ul className={styles.seatList}>
         {actors.map((actor, index) => {
           const team =
-            room.snapshot?.settings?.mode === "teams" ? teamForSeat(index) : null;
+            room.snapshot?.settings?.mode === "teams"
+              ? teamForSeat(index)
+              : null;
           return (
-          <li
-            key={actor.id}
-            className={styles.seatRow}
-            style={team ? { boxShadow: `inset 4px 0 0 ${team.color}` } : undefined}
-          >
-            <span
-              className={styles.seatDot}
-              style={{ backgroundColor: hexOf(actor.color) }}
-            />
-            {team ? (
-              <span className={styles.seatTeam} style={{ "--team": team.color }}>
-                {team.short}
-              </span>
-            ) : null}
-            {actor.name}
-            {actor.id === room.you ? " (Ty)" : ""}
-            {actor.id === room.snapshot?.host ? " · host" : ""}
-            {isHost && actor.id !== room.you ? (
-              <button
-                type="button"
-                className={styles.menuButtonSecondary}
-                onClick={() => room.transferHost(actor.id)}
-              >
-                Przekaż hosta
-              </button>
-            ) : null}
-          </li>
+            <li
+              key={actor.id}
+              className={styles.seatRow}
+              style={
+                team ? { boxShadow: `inset 4px 0 0 ${team.color}` } : undefined
+              }
+            >
+              <span
+                className={styles.seatDot}
+                style={{ backgroundColor: hexOf(actor.color) }}
+              />
+              {team ? (
+                <span
+                  className={styles.seatTeam}
+                  style={{ "--team": team.color }}
+                >
+                  {team.short}
+                </span>
+              ) : null}
+              {actor.name}
+              {actor.id === room.you ? " (Ty)" : ""}
+              {actor.id === room.snapshot?.host ? " · host" : ""}
+              {isHost && actor.id !== room.you ? (
+                <button
+                  type="button"
+                  className={styles.menuButtonSecondary}
+                  onClick={() => room.transferHost(actor.id)}
+                >
+                  Przekaż hosta
+                </button>
+              ) : null}
+            </li>
           );
         })}
       </ul>

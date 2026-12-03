@@ -46,9 +46,9 @@ export default function GameBoard({
   );
   const spectating =
     self && !self.alive && snapshot.status === "playing"
-      ? alivePlayers.find((actor) => actor.id === spectateId) ??
+      ? (alivePlayers.find((actor) => actor.id === spectateId) ??
         alivePlayers[0] ??
-        null
+        null)
       : null;
 
   const showEndOverlay = snapshot.status !== "playing";
@@ -103,7 +103,9 @@ export default function GameBoard({
   return (
     <div className={styles.gameWrapper}>
       {snapshot.finale ? <FinaleRain /> : null}
-      {snapshot.finale && snapshot.status === "playing" ? <FinaleBanner /> : null}
+      {snapshot.finale && snapshot.status === "playing" ? (
+        <FinaleBanner />
+      ) : null}
       <Hud
         actors={snapshot.actors ?? []}
         clock={clock}
@@ -163,7 +165,8 @@ export default function GameBoard({
           actors={snapshot.actors ?? []}
           you={you}
           startedAt={snapshot.startedAt}
-          serverNow={serverNow}
+          countdownUntil={snapshot.countdownUntil}
+          serverNow={snapshot.serverNow ?? serverNow}
           onRestart={onRestart}
           onExit={onExit}
           multi={multi}

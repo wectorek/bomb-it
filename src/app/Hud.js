@@ -129,7 +129,8 @@ export default function Hud({
     !finaleActive && finaleStartsAt != null
       ? Math.max(0, finaleStartsAt - serverNow)
       : null;
-  const teamed = mode === "teams" && actors.some((actor) => teamById(actor.team));
+  const teamed =
+    mode === "teams" && actors.some((actor) => teamById(actor.team));
 
   return (
     <div className={styles.hud}>

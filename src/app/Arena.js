@@ -225,7 +225,11 @@ export default function Arena({
           />
         ))}
         {drops.map((drop) => (
-          <DropMarker key={`drop-${drop.id}`} drop={drop} serverNow={serverNow} />
+          <DropMarker
+            key={`drop-${drop.id}`}
+            drop={drop}
+            serverNow={serverNow}
+          />
         ))}
         <Storm radius={zoneRadius} />
       </div>

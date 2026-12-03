@@ -27,7 +27,9 @@ function isSpaceKey(event) {
 
 function isTyping(event) {
   const tag = event.target?.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || event.target?.isContentEditable;
+  return (
+    tag === "INPUT" || tag === "TEXTAREA" || event.target?.isContentEditable
+  );
 }
 
 export function usePlayerControls(room) {

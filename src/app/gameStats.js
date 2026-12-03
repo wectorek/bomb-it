@@ -5,6 +5,20 @@ export function formatDuration(ms) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+// Czas aktora liczy się od końca odliczania. Poległy kończy na diedAt,
+// żywy na końcu meczu. Wspólny zegar rundy zawyżał czas botów, które odpadły wcześniej.
+export function survivalMs(actor, playStartedAt, endedAt) {
+  const start = Number(playStartedAt);
+  const died =
+    actor && actor.alive === false && typeof actor.diedAt === "number"
+      ? actor.diedAt
+      : Number(endedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(died)) {
+    return 0;
+  }
+  return Math.max(0, died - start);
+}
+
 export function resultHeading(status) {
   if (status === "win") {
     return "Wygrana!";

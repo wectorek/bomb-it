@@ -33,7 +33,9 @@ export function useGameSfx(snapshot, you, serverNow) {
       }
     }
     const countdownKey =
-      until != null && now >= until - 50 && now < until + 200 ? "go" : countdownDigit;
+      until != null && now >= until - 50 && now < until + 200
+        ? "go"
+        : countdownDigit;
 
     seen.current = {
       bombs,
@@ -70,7 +72,11 @@ export function useGameSfx(snapshot, you, serverNow) {
     if (snapshot.finale && !prev.finale) {
       playSfx("finale");
     }
-    if ([...prev.drops].some((id) => !(snapshot.drops ?? []).some((d) => d.id === id))) {
+    if (
+      [...prev.drops].some(
+        (id) => !(snapshot.drops ?? []).some((d) => d.id === id),
+      )
+    ) {
       playSfx("splat");
     }
     for (const bomb of snapshot.bombs ?? []) {
@@ -83,7 +89,9 @@ export function useGameSfx(snapshot, you, serverNow) {
     }
     for (const toast of snapshot.toasts ?? []) {
       if (!prev.toasts.has(toast.id)) {
-        playSfx(BAD_TOASTS.some((t) => toast.text?.includes(t)) ? "bad" : "bonus");
+        playSfx(
+          BAD_TOASTS.some((t) => toast.text?.includes(t)) ? "bad" : "bonus",
+        );
       }
     }
     for (const [id, count] of lives) {

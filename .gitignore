@@ -42,8 +42,11 @@ next-env.d.ts
 
 # wrangler
 .wrangler
+.bomb-it-host
+functions/ws.js
 
 # copyrighted background music (user-supplied)
 public/audio/*.mp3
+public/audio/cues/*.mp3
 public/audio/tracks.json
 public/audio/beats.json

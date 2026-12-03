@@ -17,25 +17,24 @@ export default function Intro({ onPlay }) {
   useEffect(() => {
     const audio = createIntroAudio();
     audioRef.current = audio;
-    if (!audio) {
-      return undefined;
+    try {
+      audio?.start();
+    } catch {
+      // Brak dźwięku nie może zatrzymać wejścia do gry.
     }
-    // Przeglądarki blokują dźwięk bez gestu, więc startujemy od razu,
-    // a przy blokadzie przy pierwszym dotknięciu strony.
-    audio.start();
-    const unlock = () => audio.start();
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
+    const unlock = () => audio?.start();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
-      audio.close();
+      audio?.close();
       audioRef.current = null;
     };
   }, []);
 
   return (
-    <div className={styles.intro}>
+    <div className={`${styles.intro} ${styles.go}`}>
       <div className={styles.stage} aria-hidden="true">
         {BEES.map((bee) => (
           <img
@@ -62,10 +61,7 @@ export default function Intro({ onPlay }) {
         ))}
       </h1>
       <p className={styles.tagline}>Bomby, pszczoły i labirynt.</p>
-      <button type="button" className={styles.play} onClick={() => {
-          audioRef.current?.click();
-          onPlay();
-        }}>
+      <button type="button" className={styles.play} onClick={() => onPlay()}>
         Graj
       </button>
     </div>

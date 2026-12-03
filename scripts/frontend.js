@@ -1,4 +1,5 @@
 const { spawn } = require("child_process");
+const { writeFileSync } = require("fs");
 
 const GAME_PORT = 8787;
 
@@ -129,6 +130,9 @@ if (mode === "aws") {
 }
 
 console.log(`Połączenie ${mode} → ${target}`);
+if (command === "build" && mode === "aws") {
+  writeFileSync(".bomb-it-host", `${ip}\n`);
+}
 
 const nextBin = require.resolve("next/dist/bin/next");
 const child = spawn(process.execPath, [nextBin, command, ...nextArgs], {

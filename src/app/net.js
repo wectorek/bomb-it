@@ -10,6 +10,12 @@ export function wsUrl() {
   }
 
   if (mode === "aws") {
+    if (
+      typeof window !== "undefined" &&
+      window.location.protocol === "https:"
+    ) {
+      return `wss://${window.location.host}/ws`;
+    }
     return `ws://${awsHost}:${GAME_PORT}`;
   }
 

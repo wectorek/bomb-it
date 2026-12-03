@@ -201,24 +201,21 @@ export function useRoom() {
     send({ type: "restart" });
   }, [send]);
 
-  const sendInput = useCallback(
-    (action) => {
-      const ws = wsRef.current;
-      if (!ws || ws.readyState !== WebSocket.OPEN) {
-        return;
-      }
-      seqRef.current += 1;
-      ws.send(
-        JSON.stringify({
-          type: "input",
-          direction: directionRef.current,
-          action,
-          seq: seqRef.current,
-        }),
-      );
-    },
-    [],
-  );
+  const sendInput = useCallback((action) => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+    seqRef.current += 1;
+    ws.send(
+      JSON.stringify({
+        type: "input",
+        direction: directionRef.current,
+        action,
+        seq: seqRef.current,
+      }),
+    );
+  }, []);
 
   const setDirection = useCallback(
     (direction) => {

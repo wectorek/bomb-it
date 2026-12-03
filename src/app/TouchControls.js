@@ -52,7 +52,11 @@ export default function TouchControls({ onDirection, onBomb }) {
           </HoldButton>
         ))}
       </div>
-      <HoldButton label="Bomba" className={styles.bomb} onPress={() => onBomb?.()}>
+      <HoldButton
+        label="Bomba"
+        className={styles.bomb}
+        onPress={() => onBomb?.()}
+      >
         Bomba
       </HoldButton>
     </div>

@@ -57,7 +57,11 @@ export default function GameFrame() {
         return;
       }
       const label = button.textContent || "";
-      if (label.includes("←") || label.includes("Menu główne") || label.includes("Wyjdź")) {
+      if (
+        label.includes("←") ||
+        label.includes("Menu główne") ||
+        label.includes("Wyjdź")
+      ) {
         playSfx("back");
       } else if (cls.includes("startButton")) {
         playSfx("start");
@@ -86,7 +90,10 @@ export default function GameFrame() {
       return;
     }
     document.documentElement.dataset.contrast = contrast ? "high" : "normal";
-    window.localStorage.setItem("bomb-it-contrast", contrast ? "high" : "normal");
+    window.localStorage.setItem(
+      "bomb-it-contrast",
+      contrast ? "high" : "normal",
+    );
   }, [contrast, contrastReady]);
 
   const [introDone, setIntroDone] = useState(false);
@@ -119,9 +126,7 @@ export default function GameFrame() {
     room.snapshot.status !== "lobby";
   const self = (room.snapshot?.actors ?? []).find((a) => a.id === room.you);
   const controlsOn =
-    inGame &&
-    room.snapshot?.status === "playing" &&
-    self?.alive !== false;
+    inGame && room.snapshot?.status === "playing" && self?.alive !== false;
 
   usePlayerControls(controlsOn ? room : null);
 
@@ -146,10 +151,15 @@ export default function GameFrame() {
         contrast={contrast}
         onToggleContrast={() => setContrast((value) => !value)}
         uiTheme={uiTheme}
-        onToggleUiTheme={() => setUiTheme((t) => (t === "dark" ? "light" : "dark"))}
+        onToggleUiTheme={() =>
+          setUiTheme((t) => (t === "dark" ? "light" : "dark"))
+        }
       />
       {controlsOn ? (
-        <TouchControls onDirection={room.setDirection} onBomb={room.pressBomb} />
+        <TouchControls
+          onDirection={room.setDirection}
+          onBomb={room.pressBomb}
+        />
       ) : null}
     </>
   );

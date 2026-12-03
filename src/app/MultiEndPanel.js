@@ -27,7 +27,9 @@ export default function MultiEndPanel({ multi, you }) {
             <li key={player.id} className={styles.multiRow}>
               <span
                 className={styles.swatch}
-                style={{ backgroundColor: COLOR_HEX[player.color] ?? player.color }}
+                style={{
+                  backgroundColor: COLOR_HEX[player.color] ?? player.color,
+                }}
               />
               <span className={styles.multiName}>
                 {player.name}
