@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import styles from "./page.module.css";
 import Arena from "./Arena";
+import BoardLegend from "./BoardLegend";
 import { createMapBorder } from "./board";
 import { BOARD_SIZE } from "./config";
 import EndScreen from "./EndScreen";
@@ -154,6 +155,7 @@ export default function GameBoard({
         themeId={themeId}
         focusActorId={spectating?.id ?? you}
       />
+      <BoardLegend themeId={themeId} />
       {countdown ? (
         <p className={styles.countdown} aria-live="assertive">
           {countdown}

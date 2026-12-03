@@ -46,6 +46,7 @@ next-env.d.ts
 functions/ws.js
 
 # copyrighted background music (user-supplied)
+public/revision.txt
 public/audio/*.mp3
 public/audio/cues/*.mp3
 public/audio/tracks.json

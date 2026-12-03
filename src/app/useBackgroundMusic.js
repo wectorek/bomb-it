@@ -7,6 +7,7 @@ import { MUSIC_VOLUME } from "./config";
 const BEAT_KEY = "bomb-it-beats";
 const STRONG_BEAT = 1;
 const SACRED_LEAD_SRC = `/audio/cues/${encodeURIComponent("Można jak najbardziej.mp3")}`;
+const SACRED_EXIT_SRC = `/audio/cues/${encodeURIComponent("1203 (2).mp3")}`;
 
 function sameMedia(audio, src) {
   if (!audio?.src || !src) {
@@ -72,7 +73,9 @@ export function useBackgroundMusic() {
   const lastTimeRef = useRef(0);
   const loopRef = useRef(0);
   const leadSongRef = useRef(null);
+  const leadCueRef = useRef(null);
   const startSongRef = useRef(null);
+  const beginCueRef = useRef(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [tracks, setTracks] = useState([]);
@@ -88,23 +91,31 @@ export function useBackgroundMusic() {
     audio.preload = "none";
     audioRef.current = audio;
 
-    function onError() {
+    function finishCue() {
       const song = leadSongRef.current;
-      if (song && sameMedia(audio, SACRED_LEAD_SRC)) {
-        leadSongRef.current = null;
-        startSongRef.current?.(song);
+      const cue = leadCueRef.current;
+      if (!song || !cue || !sameMedia(audio, cue)) {
+        return false;
+      }
+      leadSongRef.current = null;
+      leadCueRef.current = null;
+      if (cue === SACRED_EXIT_SRC && SACRED_BEAT_TRACKS.has(song.id)) {
+        beginCueRef.current?.(SACRED_LEAD_SRC, song);
+        return true;
+      }
+      startSongRef.current?.(song);
+      return true;
+    }
+
+    function onError() {
+      if (finishCue()) {
         return;
       }
       setPlaying(false);
     }
 
     function onEnded() {
-      const song = leadSongRef.current;
-      if (!song || !sameMedia(audio, SACRED_LEAD_SRC)) {
-        return;
-      }
-      leadSongRef.current = null;
-      startSongRef.current?.(song);
+      finishCue();
     }
 
     audio.addEventListener("error", onError);
@@ -254,6 +265,49 @@ export function useBackgroundMusic() {
 
   startSongRef.current = startSong;
 
+  const beginCue = useCallback(
+    (cueSrc, chosen) => {
+      const audio = audioRef.current;
+      if (!audio || !chosen) {
+        return;
+      }
+      stopBeatWatch();
+      audio.pause();
+      leadSongRef.current = chosen;
+      leadCueRef.current = cueSrc;
+      audio.loop = false;
+      audio.src = cueSrc;
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Nowy plik i tak startuje od początku.
+      }
+      setTrackId(chosen.id);
+      syncBeatTrack(null);
+      if (SACRED_BEAT_TRACKS.has(chosen.id) || cueSrc === SACRED_EXIT_SRC) {
+        document.documentElement.dataset.beatMotif = "sacred";
+      }
+      audio
+        .play()
+        .then(() => {
+          setMuted(false);
+          setPlaying(true);
+        })
+        .catch(() => {
+          leadSongRef.current = null;
+          leadCueRef.current = null;
+          if (cueSrc === SACRED_EXIT_SRC && SACRED_BEAT_TRACKS.has(chosen.id)) {
+            beginCueRef.current?.(SACRED_LEAD_SRC, chosen);
+            return;
+          }
+          startSong(chosen);
+        });
+    },
+    [startSong, stopBeatWatch, syncBeatTrack],
+  );
+
+  beginCueRef.current = beginCue;
+
   const playTrack = useCallback(
     (nextTrack) => {
       const audio = audioRef.current;
@@ -266,9 +320,13 @@ export function useBackgroundMusic() {
       }
 
       const sacred = SACRED_BEAT_TRACKS.has(chosen.id);
+      const leavingSacred =
+        SACRED_BEAT_TRACKS.has(trackId) && trackId !== chosen.id;
       const songAlreadyLoaded = sameMedia(audio, chosen.src);
       const leadInProgress =
-        leadSongRef.current?.id === chosen.id && sameMedia(audio, SACRED_LEAD_SRC);
+        leadSongRef.current?.id === chosen.id &&
+        leadCueRef.current &&
+        sameMedia(audio, leadCueRef.current);
 
       if (songAlreadyLoaded || leadInProgress) {
         if (audio.paused) {
@@ -289,33 +347,20 @@ export function useBackgroundMusic() {
         return;
       }
 
+      if (leavingSacred) {
+        beginCue(SACRED_EXIT_SRC, chosen);
+        return;
+      }
+
       if (sacred) {
-        stopBeatWatch();
-        audio.pause();
-        leadSongRef.current = chosen;
-        audio.loop = false;
-        audio.src = SACRED_LEAD_SRC;
-        audio.currentTime = 0;
-        setTrackId(chosen.id);
-        syncBeatTrack(null);
-        markMotif(chosen.id);
-        audio
-          .play()
-          .then(() => {
-            setMuted(false);
-            setPlaying(true);
-          })
-          .catch(() => {
-            leadSongRef.current = null;
-            startSong(chosen);
-          });
+        beginCue(SACRED_LEAD_SRC, chosen);
         return;
       }
 
       stopBeatWatch();
       startSong(chosen);
     },
-    [markMotif, startBeatWatch, startSong, stopBeatWatch, syncBeatTrack, trackId],
+    [beginCue, startBeatWatch, startSong, stopBeatWatch, trackId],
   );
 
   const toggleMute = useCallback(() => {

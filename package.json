@@ -10,7 +10,9 @@
     "start": "next start",
     "lint": "eslint",
     "pages:dev": "wrangler pages dev out --port 5501",
-    "deploy": "node scripts/write-ws-proxy.js && wrangler pages deploy out --project-name bomb-it"
+    "deploy": "node scripts/write-ws-proxy.js && wrangler pages deploy out --project-name bomb-it",
+    "ship": "node scripts/ship.js",
+    "debug": "node scripts/debug-site.js"
   },
   "dependencies": {
     "next": "16.3.4",
