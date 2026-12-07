@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import GameSession from "./GameSession";
 import Intro from "./Intro";
 import ServerStatus from "./ServerStatus";
+import UpdateNotice from "./UpdateNotice";
 import MusicToggle from "./MusicToggle";
 import TouchControls from "./TouchControls";
 import { usePlayerControls } from "./usePlayerControls";
@@ -134,6 +135,7 @@ export default function GameFrame() {
   return (
     <>
       <ServerStatus />
+      <UpdateNotice />
       {introDone ? null : <Intro onPlay={() => setIntroDone(true)} />}
       {introDone ? (
         <GameSession

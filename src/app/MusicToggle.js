@@ -29,8 +29,17 @@ export default function MusicToggle({
   uiTheme = "light",
   onToggleUiTheme,
 }) {
-  const { muted, playing, track, tracks, refresh, toggleMute, selectTrack } =
-    useBackgroundMusic();
+  const {
+    muted,
+    playing,
+    track,
+    tracks,
+    localStatus,
+    refresh,
+    toggleMute,
+    selectTrack,
+    addLocalFile,
+  } = useBackgroundMusic();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("game");
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
@@ -215,6 +224,26 @@ export default function MusicToggle({
               </button>
               <p className={styles.beatWarning}>
                 Nieprzeznaczone dla epileptyków.
+              </p>
+              <p className={styles.sectionLabel}>Z komputera</p>
+              <label className={styles.menuItem}>
+                <span aria-hidden="true">＋</span>
+                <span>Wybierz plik z komputera</span>
+                <input
+                  className={styles.fileInput}
+                  type="file"
+                  accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) {
+                      addLocalFile(file);
+                    }
+                  }}
+                />
+              </label>
+              <p className={styles.beatWarning}>
+                {localStatus || "Plik zostaje w tej przeglądarce i słychać go tylko u Ciebie."}
               </p>
               <p className={styles.sectionLabel}>Utwór</p>
               {tracks.length === 0 ? (

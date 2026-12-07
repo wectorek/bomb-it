@@ -35,16 +35,26 @@ export default function MultiEndPanel({ multi, you }) {
                 {player.name}
                 {player.id === you ? " (Ty)" : ""}
                 {isPlayerHost ? " · host" : ""}
+                {player.away ? " · łączy się" : ""}
               </span>
               <span>{agreed ? "✓ gotowy" : "czeka…"}</span>
               {isHost && !isPlayerHost ? (
-                <button
-                  type="button"
-                  className={styles.multiSmall}
-                  onClick={() => multi.onTransfer(player.id)}
-                >
-                  Przekaż hosta
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={styles.multiSmall}
+                    onClick={() => multi.onTransfer(player.id)}
+                  >
+                    Przekaż hosta
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.multiSmall}
+                    onClick={() => multi.onKick(player.id)}
+                  >
+                    Wyrzuć
+                  </button>
+                </>
               ) : null}
             </li>
           );

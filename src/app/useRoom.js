@@ -3,6 +3,49 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { wsUrl } from "./net";
 
+const SESSION_KEY = "bomb-it-room";
+const REJOIN_WINDOW_MS = 20_000;
+
+function readSession() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(SESSION_KEY) || "");
+    if (
+      parsed &&
+      typeof parsed.code === "string" &&
+      typeof parsed.token === "string" &&
+      parsed.token
+    ) {
+      return {
+        code: parsed.code,
+        token: parsed.token,
+        nick: typeof parsed.nick === "string" && parsed.nick ? parsed.nick : "Gracz",
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function writeSession(session) {
+  window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+function clearSession() {
+  window.sessionStorage.removeItem(SESSION_KEY);
+}
+
+function sessionEnded(message) {
+  return (
+    message.includes("wygasło") ||
+    message.includes("usunął") ||
+    message.includes("Nie ma takiego pokoju")
+  );
+}
+
 export function useServerClock(clock) {
   const [now, setNow] = useState(() => Date.now());
 
@@ -27,6 +70,11 @@ export function useRoom() {
   const wsRef = useRef(null);
   const seqRef = useRef(0);
   const directionRef = useRef(null);
+  const nickRef = useRef("Gracz");
+  const leftRef = useRef(false);
+  const rejoinUntilRef = useRef(0);
+  const rejoinTimerRef = useRef(0);
+  const connectRef = useRef(null);
 
   const closeSocket = useCallback(() => {
     const ws = wsRef.current;
@@ -41,15 +89,63 @@ export function useRoom() {
     ws.close();
   }, []);
 
+  const stopRejoin = useCallback(() => {
+    rejoinUntilRef.current = 0;
+    if (rejoinTimerRef.current) {
+      window.clearTimeout(rejoinTimerRef.current);
+      rejoinTimerRef.current = 0;
+    }
+  }, []);
+
+  const scheduleRejoin = useCallback(() => {
+    const session = readSession();
+    if (!session || leftRef.current) {
+      setConnection((current) => (current === "idle" ? current : "closed"));
+      return;
+    }
+    if (!rejoinUntilRef.current) {
+      rejoinUntilRef.current = Date.now() + REJOIN_WINDOW_MS;
+    }
+    if (Date.now() > rejoinUntilRef.current) {
+      setConnection("closed");
+      return;
+    }
+    if (rejoinTimerRef.current) {
+      return;
+    }
+    setConnection("reconnecting");
+    rejoinTimerRef.current = window.setTimeout(() => {
+      rejoinTimerRef.current = 0;
+      connectRef.current?.(
+        {
+          type: "join",
+          code: session.code,
+          nick: session.nick,
+          token: session.token,
+        },
+        { reconnect: true },
+      );
+    }, 1200);
+  }, []);
+
   const connect = useCallback(
-    (firstMessage) => {
+    (firstMessage, { reconnect = false } = {}) => {
       closeSocket();
-      setError(null);
-      setSnapshot(null);
-      setClock(null);
-      setYou(null);
-      setCode(null);
-      setConnection("connecting");
+      leftRef.current = false;
+      if (typeof firstMessage?.nick === "string" && firstMessage.nick) {
+        nickRef.current = firstMessage.nick;
+      }
+      if (!reconnect) {
+        stopRejoin();
+        setError(null);
+        setSnapshot(null);
+        setClock(null);
+        setYou(null);
+        setCode(null);
+        setConnection("connecting");
+      } else {
+        setConnection("reconnecting");
+      }
       seqRef.current = 0;
       directionRef.current = null;
 
@@ -75,10 +171,19 @@ export function useRoom() {
         }
 
         if (message.type === "welcome") {
+          const roomCode = message.code ?? message.roomId ?? null;
           setYou(message.you);
-          setCode(message.code ?? message.roomId ?? null);
+          setCode(roomCode);
           setConnection("live");
           seqRef.current = 0;
+          stopRejoin();
+          if (roomCode && message.token) {
+            writeSession({
+              code: roomCode,
+              token: message.token,
+              nick: nickRef.current,
+            });
+          }
           return;
         }
 
@@ -97,13 +202,20 @@ export function useRoom() {
         }
 
         if (message.type === "error") {
-          setError(message.message || "Błąd serwera.");
+          const text = message.message || "Błąd serwera.";
+          setError(text);
+          stopRejoin();
+          if (sessionEnded(text)) {
+            clearSession();
+          }
           setConnection("idle");
           closeSocket();
           return;
         }
 
         if (message.type === "bye") {
+          clearSession();
+          stopRejoin();
           setConnection("closed");
           closeSocket();
         }
@@ -114,13 +226,33 @@ export function useRoom() {
           return;
         }
         wsRef.current = null;
-        setConnection((current) => (current === "idle" ? current : "closed"));
+        scheduleRejoin();
       };
     },
-    [closeSocket],
+    [closeSocket, scheduleRejoin, stopRejoin],
   );
 
-  useEffect(() => () => closeSocket(), [closeSocket]);
+  connectRef.current = connect;
+
+  useEffect(() => {
+    const session = readSession();
+    if (!session) {
+      return undefined;
+    }
+    connect(
+      {
+        type: "join",
+        code: session.code,
+        nick: session.nick,
+        token: session.token,
+      },
+      { reconnect: true },
+    );
+    return () => {
+      stopRejoin();
+      closeSocket();
+    };
+  }, [closeSocket, connect, stopRejoin]);
 
   const play = useCallback(
     ({
@@ -196,6 +328,25 @@ export function useRoom() {
     [send],
   );
 
+  const kick = useCallback((id) => send({ type: "kick", id }), [send]);
+
+  const retry = useCallback(() => {
+    const session = readSession();
+    if (!session) {
+      return;
+    }
+    rejoinUntilRef.current = Date.now() + REJOIN_WINDOW_MS;
+    connect(
+      {
+        type: "join",
+        code: session.code,
+        nick: session.nick,
+        token: session.token,
+      },
+      { reconnect: true },
+    );
+  }, [connect]);
+
   const restart = useCallback(() => {
     seqRef.current = 0;
     send({ type: "restart" });
@@ -241,6 +392,9 @@ export function useRoom() {
   }, [sendInput]);
 
   const disconnect = useCallback(() => {
+    leftRef.current = true;
+    stopRejoin();
+    clearSession();
     send({ type: "leave" });
     closeSocket();
     setConnection("idle");
@@ -251,7 +405,7 @@ export function useRoom() {
     setError(null);
     seqRef.current = 0;
     directionRef.current = null;
-  }, [closeSocket, send]);
+  }, [closeSocket, send, stopRejoin]);
 
   return {
     connection,
@@ -268,6 +422,9 @@ export function useRoom() {
     setReady,
     updateSettings,
     transferHost,
+    kick,
+    retry,
+    canRetry: typeof window !== "undefined" && Boolean(readSession()),
     setDirection,
     pressBomb,
     disconnect,

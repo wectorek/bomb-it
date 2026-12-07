@@ -3,15 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NO_BEAT_TRACKS, SACRED_BEAT_TRACKS } from "./beatTracks";
 import { MUSIC_VOLUME } from "./config";
+import { beatsFromChannels } from "./detectBeats";
 
 const BEAT_KEY = "bomb-it-beats";
 const STRONG_BEAT = 1;
 const SACRED_LEAD_SRC = `/audio/cues/${encodeURIComponent("Można jak najbardziej.mp3")}`;
 const SACRED_EXIT_SRC = `/audio/cues/${encodeURIComponent("1203 (2).mp3")}`;
 
+const LOCAL_TRACK_ID = "local-file";
+const LOCAL_FILE_LIMIT = 20 * 1024 * 1024;
+
 function sameMedia(audio, src) {
   if (!audio?.src || !src) {
     return false;
+  }
+  if (audio.src.startsWith("blob:") || String(src).startsWith("blob:")) {
+    return audio.src === src;
   }
   try {
     const current = decodeURIComponent(new URL(audio.src).pathname);
@@ -76,13 +83,17 @@ export function useBackgroundMusic() {
   const leadCueRef = useRef(null);
   const startSongRef = useRef(null);
   const beginCueRef = useRef(null);
+  const localUrlRef = useRef(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [tracks, setTracks] = useState([]);
+  const [localTrack, setLocalTrack] = useState(null);
+  const [localStatus, setLocalStatus] = useState("");
   const [trackId, setTrackId] = useState(null);
 
-  const track = tracks.find((item) => item.id === trackId) ?? tracks[0] ?? null;
-  tracksRef.current = tracks;
+  const playlist = localTrack ? [...tracks, localTrack] : tracks;
+  const track = playlist.find((item) => item.id === trackId) ?? playlist[0] ?? null;
+  tracksRef.current = playlist;
 
   useEffect(() => {
     const audio = new Audio();
@@ -127,6 +138,10 @@ export function useBackgroundMusic() {
       audio.pause();
       audio.src = "";
       audioRef.current = null;
+      if (localUrlRef.current) {
+        URL.revokeObjectURL(localUrlRef.current);
+        localUrlRef.current = null;
+      }
       cancelAnimationFrame(loopRef.current);
       loopRef.current = 0;
       document.documentElement.classList.remove("musicBeat", "papalStrong");
@@ -206,7 +221,11 @@ export function useBackgroundMusic() {
         }
         next[id] = entry.beats.map(([t, s]) => ({ t, s }));
       }
+      const localBeats = beatsRef.current[LOCAL_TRACK_ID];
       beatsRef.current = next;
+      if (localBeats) {
+        beatsRef.current[LOCAL_TRACK_ID] = localBeats;
+      }
     } catch {
       beatsRef.current = {};
     }
@@ -380,13 +399,72 @@ export function useBackgroundMusic() {
     setPlaying(false);
   }, [muted, playTrack, stopBeatWatch]);
 
+  const addLocalFile = useCallback(
+    async (file) => {
+      if (!file) {
+        return;
+      }
+      if (file.size > LOCAL_FILE_LIMIT) {
+        setLocalStatus("Plik jest za duży. Limit to 20 MB.");
+        return;
+      }
+      setLocalStatus("Liczenie uderzeń…");
+      const url = URL.createObjectURL(file);
+      const title = file.name.replace(/\.[^.]+$/, "") || "Własny utwór";
+      try {
+        const bytes = await file.arrayBuffer();
+        const context = new AudioContext();
+        let decoded;
+        try {
+          decoded = await context.decodeAudioData(bytes.slice(0));
+        } finally {
+          await context.close();
+        }
+        const channels = [];
+        for (let index = 0; index < decoded.numberOfChannels; index += 1) {
+          channels.push(decoded.getChannelData(index));
+        }
+        const result = beatsFromChannels(channels, decoded.sampleRate);
+        beatsRef.current[LOCAL_TRACK_ID] = result.beats.map(([t, s]) => ({ t, s }));
+        if (localUrlRef.current && localUrlRef.current !== url) {
+          URL.revokeObjectURL(localUrlRef.current);
+        }
+        localUrlRef.current = url;
+        const chosen = {
+          id: LOCAL_TRACK_ID,
+          title,
+          artist: "z komputera",
+          src: url,
+          local: true,
+        };
+        setLocalTrack(chosen);
+        setLocalStatus(
+          result.beats.length
+            ? `${result.beats.length} uderzeń, ${result.bpm} bpm. Słychać tylko u Ciebie.`
+            : "Brak wyraźnych uderzeń. Słychać tylko u Ciebie.",
+        );
+        stopBeatWatch();
+        startSong(chosen);
+      } catch {
+        URL.revokeObjectURL(url);
+        if (localUrlRef.current === url) {
+          localUrlRef.current = null;
+        }
+        setLocalStatus("Nie da się odtworzyć tego pliku.");
+      }
+    },
+    [startSong, stopBeatWatch],
+  );
+
   return {
     muted: muted || !playing,
     playing,
     track,
-    tracks,
+    tracks: playlist,
+    localStatus,
     refresh,
     toggleMute,
     selectTrack: playTrack,
+    addLocalFile,
   };
 }

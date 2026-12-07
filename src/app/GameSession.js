@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 import GameBoard from "./GameBoard";
 import AdvancedSettings, { DEFAULT_ADVANCED } from "./AdvancedSettings";
@@ -11,6 +11,9 @@ const COLORS = [
   { id: "green", label: "Zielony", hex: "#43a047" },
   { id: "purple", label: "Fioletowy", hex: "#8e24aa" },
 ];
+
+const NICK_KEY = "bomb-it-nick";
+const COLOR_KEY = "bomb-it-color";
 
 const hexOf = (color) => COLORS.find((c) => c.id === color)?.hex ?? color;
 
@@ -51,9 +54,30 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
   const [botCount, setBotCount] = useState(3);
   const [color, setColor] = useState("blue");
   const [nick, setNick] = useState("");
+  const [profileReady, setProfileReady] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [advanced, setAdvanced] = useState(DEFAULT_ADVANCED);
   const name = cleanNick(nick);
+
+  useEffect(() => {
+    const savedNick = window.localStorage.getItem(NICK_KEY);
+    if (typeof savedNick === "string") {
+      setNick(savedNick.slice(0, 16));
+    }
+    const savedColor = window.localStorage.getItem(COLOR_KEY);
+    if (COLORS.some((entry) => entry.id === savedColor)) {
+      setColor(savedColor);
+    }
+    setProfileReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!profileReady) {
+      return;
+    }
+    window.localStorage.setItem(NICK_KEY, nick);
+    window.localStorage.setItem(COLOR_KEY, color);
+  }, [profileReady, nick, color]);
 
   return (
     <section className={styles.menu}>
@@ -164,6 +188,7 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
 
       {view === "bots" ? (
         <div className={styles.menuStack}>
+          <NickField nick={nick} onChange={setNick} />
           <p className={styles.sectionLabel}>Liczba botów</p>
           <div className={styles.choiceRow}>
             {[1, 2, 3].map((n) => (
@@ -198,7 +223,7 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
             type="button"
             className={styles.startButton}
             onClick={() =>
-              room.play({ nick: "Ty", botCount, color, settings: advanced })
+              room.play({ nick: name, botCount, color, settings: advanced })
             }
           >
             Start gry
@@ -326,14 +351,24 @@ function Lobby({ room }) {
               {actor.name}
               {actor.id === room.you ? " (Ty)" : ""}
               {actor.id === room.snapshot?.host ? " · host" : ""}
+              {actor.away ? " · łączy się" : ""}
               {isHost && actor.id !== room.you ? (
-                <button
-                  type="button"
-                  className={styles.menuButtonSecondary}
-                  onClick={() => room.transferHost(actor.id)}
-                >
-                  Przekaż hosta
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className={styles.menuButtonSecondary}
+                    onClick={() => room.transferHost(actor.id)}
+                  >
+                    Przekaż hosta
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.menuButtonSecondary}
+                    onClick={() => room.kick(actor.id)}
+                  >
+                    Wyrzuć
+                  </button>
+                </>
               ) : null}
             </li>
           );
@@ -381,13 +416,30 @@ function Lobby({ room }) {
   );
 }
 
-function ClosedNotice({ onBack }) {
+function ClosedNotice({ onBack, onRetry, canRetry }) {
   return (
     <section className={styles.menu}>
       <h1 className={styles.menuTitle}>Połączenie zerwane</h1>
       <p className={styles.menuError}>
         Serwer nie odpowiada. Plansza nie jest liczona na tym urządzeniu.
       </p>
+      {canRetry ? (
+        <button type="button" className={styles.menuButton} onClick={onRetry}>
+          Połącz ponownie
+        </button>
+      ) : null}
+      <button type="button" className={styles.menuButton} onClick={onBack}>
+        Wróć do menu
+      </button>
+    </section>
+  );
+}
+
+function RejoinNotice({ onBack }) {
+  return (
+    <section className={styles.menu}>
+      <h1 className={styles.menuTitle}>Przywracam połączenie…</h1>
+      <p>Wracasz do tego samego miejsca w pokoju.</p>
       <button type="button" className={styles.menuButton} onClick={onBack}>
         Wróć do menu
       </button>
@@ -409,11 +461,24 @@ export default function GameSession({
     );
   }
 
-  if (room.connection === "closed") {
-    return <ClosedNotice onBack={room.disconnect} />;
+  if (room.connection === "reconnecting" && !room.snapshot) {
+    return <RejoinNotice onBack={room.disconnect} />;
   }
 
-  if (room.connection !== "live" || !room.snapshot) {
+  if (room.connection === "closed") {
+    return (
+      <ClosedNotice
+        onBack={room.disconnect}
+        onRetry={room.retry}
+        canRetry={room.canRetry}
+      />
+    );
+  }
+
+  if (
+    (room.connection !== "live" && room.connection !== "reconnecting") ||
+    !room.snapshot
+  ) {
     return (
       <Menu
         room={room}
@@ -424,7 +489,14 @@ export default function GameSession({
   }
 
   if (room.snapshot.status === "lobby") {
-    return <Lobby room={room} />;
+    return (
+      <>
+        {room.connection === "reconnecting" ? (
+          <p className={styles.rejoinBanner}>Łączę ponownie z tym samym miejscem…</p>
+        ) : null}
+        <Lobby room={room} />
+      </>
+    );
   }
 
   const players = (room.snapshot.actors ?? []).filter(
@@ -442,11 +514,16 @@ export default function GameSession({
           onReady: room.setReady,
           onStart: room.restart,
           onTransfer: room.transferHost,
+          onKick: room.kick,
           onUpdate: room.updateSettings,
         }
       : null;
 
   return (
+    <>
+      {room.connection === "reconnecting" ? (
+        <p className={styles.rejoinBanner}>Łączę ponownie z tym samym miejscem…</p>
+      ) : null}
     <GameBoard
       multi={multi}
       snapshot={room.snapshot}
@@ -456,5 +533,6 @@ export default function GameSession({
       onRestart={room.restart}
       onExit={room.disconnect}
     />
+    </>
   );
 }
