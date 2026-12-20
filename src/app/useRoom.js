@@ -67,6 +67,7 @@ export function useRoom() {
   const [code, setCode] = useState(null);
   const [error, setError] = useState(null);
   const [clock, setClock] = useState(null);
+  const [pingMs, setPingMs] = useState(null);
   const wsRef = useRef(null);
   const seqRef = useRef(0);
   const directionRef = useRef(null);
@@ -74,11 +75,35 @@ export function useRoom() {
   const leftRef = useRef(false);
   const rejoinUntilRef = useRef(0);
   const rejoinTimerRef = useRef(0);
+  const pingTimerRef = useRef(0);
   const connectRef = useRef(null);
+
+  const stopPing = useCallback(() => {
+    if (pingTimerRef.current) {
+      window.clearInterval(pingTimerRef.current);
+      pingTimerRef.current = 0;
+    }
+  }, []);
+
+  const startPing = useCallback(
+    (ws) => {
+      stopPing();
+      const sendPing = () => {
+        if (wsRef.current !== ws || ws.readyState !== WebSocket.OPEN) {
+          return;
+        }
+        ws.send(JSON.stringify({ type: "ping", t: Date.now() }));
+      };
+      sendPing();
+      pingTimerRef.current = window.setInterval(sendPing, 1000);
+    },
+    [stopPing],
+  );
 
   const closeSocket = useCallback(() => {
     const ws = wsRef.current;
     wsRef.current = null;
+    stopPing();
     if (!ws) {
       return;
     }
@@ -87,7 +112,7 @@ export function useRoom() {
     ws.onclose = null;
     ws.onerror = null;
     ws.close();
-  }, []);
+  }, [stopPing]);
 
   const stopRejoin = useCallback(() => {
     rejoinUntilRef.current = 0;
@@ -140,6 +165,7 @@ export function useRoom() {
         setError(null);
         setSnapshot(null);
         setClock(null);
+        setPingMs(null);
         setYou(null);
         setCode(null);
         setConnection("connecting");
@@ -157,6 +183,7 @@ export function useRoom() {
           return;
         }
         ws.send(JSON.stringify(firstMessage));
+        startPing(ws);
       };
 
       ws.onmessage = (event) => {
@@ -167,6 +194,13 @@ export function useRoom() {
         try {
           message = JSON.parse(event.data);
         } catch {
+          return;
+        }
+
+        if (message.type === "pong") {
+          if (typeof message.t === "number") {
+            setPingMs(Math.max(0, Date.now() - message.t));
+          }
           return;
         }
 
@@ -226,10 +260,11 @@ export function useRoom() {
           return;
         }
         wsRef.current = null;
+        stopPing();
         scheduleRejoin();
       };
     },
-    [closeSocket, scheduleRejoin, stopRejoin],
+    [closeSocket, scheduleRejoin, startPing, stopPing, stopRejoin],
   );
 
   connectRef.current = connect;
@@ -400,6 +435,7 @@ export function useRoom() {
     setConnection("idle");
     setSnapshot(null);
     setClock(null);
+    setPingMs(null);
     setYou(null);
     setCode(null);
     setError(null);
@@ -414,6 +450,7 @@ export function useRoom() {
     code,
     error,
     clock,
+    pingMs,
     play,
     createRoom,
     join,

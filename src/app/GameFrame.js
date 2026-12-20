@@ -6,6 +6,7 @@ import Intro from "./Intro";
 import ServerStatus from "./ServerStatus";
 import UpdateNotice from "./UpdateNotice";
 import MusicToggle from "./MusicToggle";
+import PerfMeter from "./PerfMeter";
 import TouchControls from "./TouchControls";
 import { usePlayerControls } from "./usePlayerControls";
 import { playSfx } from "./sfx";
@@ -135,6 +136,9 @@ export default function GameFrame() {
   return (
     <>
       <ServerStatus />
+      {room.connection === "live" || room.connection === "reconnecting" ? (
+        <PerfMeter pingMs={room.pingMs} />
+      ) : null}
       <UpdateNotice />
       {introDone ? null : <Intro onPlay={() => setIntroDone(true)} />}
       {introDone ? (
