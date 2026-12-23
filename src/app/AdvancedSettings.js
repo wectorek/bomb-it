@@ -12,6 +12,8 @@ export const DEFAULT_ADVANCED = {
   bombRange: 2,
   bombFuseSec: 1,
   bombCapacity: 1,
+  hedge: false,
+  hedgeRegrowSec: 8,
 };
 
 function finaleSeconds(value) {
@@ -69,6 +71,7 @@ export default function AdvancedSettings({ value, onChange }) {
         <span className={styles.summaryMeta}>
           {finaleLabel}
           {value.zone ? " · strefa" : ""}
+          {value.hedge ? ` · żywopłot ${value.hedgeRegrowSec ?? 8} s` : ""}
           {value.bombWarning === false ? " · bez ostrzeżenia" : ""}
           {` · ${value.bombBlast === "bomb" ? "bomba" : "krzyż"} ${value.bombRange ?? 2} · ${value.bombFuseSec ?? 1} s · naraz ${value.bombCapacity ?? 1}`}
         </span>
@@ -154,7 +157,42 @@ export default function AdvancedSettings({ value, onChange }) {
         </Card>
 
         <Card
-          title="3. Ostrzeżenie o zasięgu"
+          title="3. Żywopłot"
+          hint="Zielone bloki wybuch ścina, a po chwili odrastają. Domyślnie żywopłotu nie ma na planszy."
+        >
+          <Choices
+            options={[
+              [0, "Wyłączony"],
+              [1, "Włączony"],
+            ]}
+            value={value.hedge ? 1 : 0}
+            onChange={(flag) => set({ hedge: flag === 1 })}
+          />
+          <p
+            className={`${styles.status} ${value.hedge ? styles.statusOn : ""}`}
+          >
+            {value.hedge
+              ? `Włączony. Ścięty żywopłot odrasta po ${value.hedgeRegrowSec ?? 8} s.`
+              : "Wyłączony. Na planszy są tylko zwykłe skrzynki i twarde ściany."}
+          </p>
+          {value.hedge ? (
+            <label className={styles.range}>
+              <span>Odrasta po: {value.hedgeRegrowSec ?? 8} s</span>
+              <input
+                type="range"
+                min="1"
+                max="30"
+                value={value.hedgeRegrowSec ?? 8}
+                onChange={(event) =>
+                  set({ hedgeRegrowSec: Number(event.target.value) })
+                }
+              />
+            </label>
+          ) : null}
+        </Card>
+
+        <Card
+          title="4. Ostrzeżenie o zasięgu"
           hint="Tuż przed wybuchem pola w zasięgu bomby podświetlają się na chwilę."
         >
           <Choices
@@ -175,7 +213,7 @@ export default function AdvancedSettings({ value, onChange }) {
         </Card>
 
         <Card
-          title="4. Bomba"
+          title="5. Bomba"
           hint="Krzyż leci w cztery strony. Bomba pokrywa cały kwadrat. Zasięg, lont i liczbę bomb naraz ustawiasz tu. Bonus zasięgu dokłada jeszcze dwa pola."
         >
           <Choices

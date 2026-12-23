@@ -157,6 +157,11 @@ function Menu({ room, zoneEnabled, onReplayIntro }) {
             Opcjonalnie kurczy się bezpieczny kwadrat — stój w środku lub
             uciekaj przed burzą.
           </p>
+          <p className={styles.sectionLabel}>Żywopłot</p>
+          <p>
+            W ustawieniach można włączyć żywopłot i ustawić, po ilu sekundach
+            odrasta po ścięciu. Domyślnie żywopłotu nie ma.
+          </p>
           <p className={styles.sectionLabel}>Tryb rozwolnienia</p>
           <p>
             W ustawieniach można włączyć go po wybranym czasie, na przykład po 2

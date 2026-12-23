@@ -154,8 +154,12 @@ export default function GameBoard({
         hillCells={snapshot.hillCells ?? []}
         themeId={themeId}
         focusActorId={spectating?.id ?? you}
+        clock={clock}
       />
-      <BoardLegend themeId={themeId} />
+      <BoardLegend
+        themeId={themeId}
+        hedge={snapshot.settings?.hedge === true}
+      />
       {countdown ? (
         <p className={styles.countdown} aria-live="assertive">
           {countdown}

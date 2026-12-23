@@ -77,6 +77,68 @@ export function useRoom() {
   const rejoinTimerRef = useRef(0);
   const pingTimerRef = useRef(0);
   const connectRef = useRef(null);
+  const latestStateRef = useRef(null);
+  const latestClockRef = useRef(null);
+  const stateRafRef = useRef(0);
+
+  const cancelStateFlush = useCallback(() => {
+    if (stateRafRef.current) {
+      window.cancelAnimationFrame(stateRafRef.current);
+      stateRafRef.current = 0;
+    }
+  }, []);
+
+  const flushLatestState = useCallback(() => {
+    stateRafRef.current = 0;
+    const message = latestStateRef.current;
+    if (!message) {
+      return;
+    }
+    setClock(latestClockRef.current);
+    setSnapshot(message);
+    setYou(message.you ?? null);
+    if (message.roomId) {
+      setCode(message.roomId);
+    }
+    setConnection("live");
+  }, []);
+
+  const queueState = useCallback(
+    (message) => {
+      const previous = latestStateRef.current;
+      if (
+        previous &&
+        typeof message.serverNow === "number" &&
+        typeof previous.serverNow === "number" &&
+        message.serverNow <= previous.serverNow
+      ) {
+        return;
+      }
+      latestStateRef.current = message;
+      const receivedAt = Date.now();
+      const previousClock = latestClockRef.current;
+      let serverNow = message.serverNow;
+      if (
+        previousClock &&
+        typeof serverNow === "number" &&
+        typeof previousClock.serverNow === "number"
+      ) {
+        const previousLive =
+          previousClock.serverNow + (receivedAt - previousClock.receivedAt);
+        if (serverNow < previousLive) {
+          serverNow = previousLive;
+        }
+      }
+      latestClockRef.current = {
+        serverNow,
+        receivedAt,
+      };
+      if (!stateRafRef.current) {
+        stateRafRef.current = window.requestAnimationFrame(flushLatestState);
+      }
+    },
+    [flushLatestState],
+  );
 
   const stopPing = useCallback(() => {
     if (pingTimerRef.current) {
@@ -104,6 +166,7 @@ export function useRoom() {
     const ws = wsRef.current;
     wsRef.current = null;
     stopPing();
+    cancelStateFlush();
     if (!ws) {
       return;
     }
@@ -112,7 +175,7 @@ export function useRoom() {
     ws.onclose = null;
     ws.onerror = null;
     ws.close();
-  }, [stopPing]);
+  }, [cancelStateFlush, stopPing]);
 
   const stopRejoin = useCallback(() => {
     rejoinUntilRef.current = 0;
@@ -169,6 +232,9 @@ export function useRoom() {
         setYou(null);
         setCode(null);
         setConnection("connecting");
+        latestStateRef.current = null;
+        latestClockRef.current = null;
+        cancelStateFlush();
       } else {
         setConnection("reconnecting");
       }
@@ -222,16 +288,7 @@ export function useRoom() {
         }
 
         if (message.type === "state") {
-          setClock({
-            serverNow: message.serverNow,
-            receivedAt: Date.now(),
-          });
-          setSnapshot(message);
-          setYou(message.you ?? null);
-          if (message.roomId) {
-            setCode(message.roomId);
-          }
-          setConnection("live");
+          queueState(message);
           return;
         }
 
@@ -264,30 +321,20 @@ export function useRoom() {
         scheduleRejoin();
       };
     },
-    [closeSocket, scheduleRejoin, startPing, stopPing, stopRejoin],
+    [cancelStateFlush, closeSocket, queueState, scheduleRejoin, startPing, stopPing, stopRejoin],
   );
 
   connectRef.current = connect;
 
   useEffect(() => {
-    const session = readSession();
-    if (!session) {
-      return undefined;
-    }
-    connect(
-      {
-        type: "join",
-        code: session.code,
-        nick: session.nick,
-        token: session.token,
-      },
-      { reconnect: true },
-    );
+    // Wejście na stronę zaczyna od menu. Zapisany pokój służy tylko
+    // do ponownego połączenia, gdy karta zostaje otwarta.
+    clearSession();
     return () => {
       stopRejoin();
       closeSocket();
     };
-  }, [closeSocket, connect, stopRejoin]);
+  }, [closeSocket, stopRejoin]);
 
   const play = useCallback(
     ({
@@ -439,9 +486,12 @@ export function useRoom() {
     setYou(null);
     setCode(null);
     setError(null);
+    latestStateRef.current = null;
+    latestClockRef.current = null;
+    cancelStateFlush();
     seqRef.current = 0;
     directionRef.current = null;
-  }, [closeSocket, send, stopRejoin]);
+  }, [cancelStateFlush, closeSocket, send, stopRejoin]);
 
   return {
     connection,

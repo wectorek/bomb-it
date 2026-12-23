@@ -26,12 +26,13 @@ const BLOCKS = [
   },
 ];
 
-export default function BoardLegend({ themeId = "bee" }) {
+export default function BoardLegend({ themeId = "bee", hedge = false }) {
+  const blocks = hedge ? BLOCKS : BLOCKS.filter((block) => block.key !== "hedge");
   return (
     <aside className={styles.legend} aria-label="Legenda bloków">
       <p className={styles.legendTitle}>Bloki</p>
       <ul className={styles.legendList}>
-        {BLOCKS.map((block) => (
+        {blocks.map((block) => (
           <li key={block.key} className={styles.legendItem}>
             <span
               className={styles.legendSwatch}

@@ -123,6 +123,7 @@ export default function Arena({
   hillCells = [],
   themeId = "bee",
   focusActorId = null,
+  clock = null,
 }) {
   const visible = actors.filter((actor) => actor.alive && actor.position);
   const bots = visible.filter((actor) => actor.kind === "bot");
@@ -215,13 +216,14 @@ export default function Arena({
           <GrenadeMarker key={`grenade-${grenade.id}`} grenade={grenade} />
         ))}
         {bots.map((actor) => (
-          <ActorSprite key={actor.id} actor={actor} />
+          <ActorSprite key={actor.id} actor={actor} clock={clock} />
         ))}
         {players.map((actor) => (
           <ActorSprite
             key={actor.id}
             actor={actor}
             highlight={actor.id === focusActorId}
+            clock={clock}
           />
         ))}
         {drops.map((drop) => (
